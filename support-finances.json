@@ -22,52 +22,52 @@
     {
       "month": "2026-05",
       "supportYen": 0,
-      "actualExpenseYen": 3959,
+      "actualExpenseYen": 4081,
       "estimatedExpenseYen": 0,
       "items": [
         {
           "label": "Supabase",
           "detail": "データベース・Pro プラン $25",
-          "yen": 3959
+          "yen": 4081
         }
       ]
     },
     {
       "month": "2026-06",
       "supportYen": 0,
-      "actualExpenseYen": 3959,
+      "actualExpenseYen": 4168,
       "estimatedExpenseYen": 0,
       "items": [
         {
           "label": "Supabase",
           "detail": "データベース・Pro プラン $25",
-          "yen": 3959
+          "yen": 4168
         }
       ]
     },
     {
       "month": "2026-07",
       "supportYen": 0,
-      "actualExpenseYen": 3959,
+      "actualExpenseYen": 4220,
       "estimatedExpenseYen": 0,
       "items": [
         {
           "label": "Supabase",
           "detail": "データベース・Pro プラン $25",
-          "yen": 3959
+          "yen": 4220
         }
       ]
     },
     {
       "month": "2026-08",
       "supportYen": 0,
-      "actualExpenseYen": 12049,
+      "actualExpenseYen": 12220,
       "estimatedExpenseYen": 0,
       "items": [
         {
           "label": "Supabase",
           "detail": "データベース・Pro プラン $25",
-          "yen": 3959
+          "yen": 4130
         },
         {
           "label": "ココナラ",
@@ -84,43 +84,43 @@
     {
       "month": "2026-09",
       "supportYen": 0,
-      "actualExpenseYen": 4354,
+      "actualExpenseYen": 4407,
       "estimatedExpenseYen": 0,
       "items": [
         {
           "label": "Supabase",
           "detail": "データベース・Pro プランと税 $27.50",
-          "yen": 4354
+          "yen": 4407
         }
       ]
     },
     {
       "month": "2026-10",
       "supportYen": 0,
-      "actualExpenseYen": 9010,
+      "actualExpenseYen": 9289,
       "estimatedExpenseYen": 0,
       "items": [
         {
           "label": "Supabase",
           "detail": "データベース・Pro プランと税 $27.50",
-          "yen": 4354
+          "yen": 4472
         },
         {
           "label": "Blacksmith",
           "detail": "自動テスト 9/21〜30 分 $17.87",
-          "yen": 2830
+          "yen": 2925
         },
         {
           "label": "GitHub Actions",
           "detail": "自動テスト 9/10〜30 分 $11.53",
-          "yen": 1826
+          "yen": 1892
         }
       ]
     },
     {
       "month": "2026-11",
       "supportYen": 2305,
-      "actualExpenseYen": 13949,
+      "actualExpenseYen": 14755,
       "estimatedExpenseYen": 0,
       "items": [
         {
@@ -136,7 +136,12 @@
         {
           "label": "Blacksmith",
           "detail": "自動テスト 11/1〜25 分 $22.22",
-          "yen": 3518
+          "yen": 3675
+        },
+        {
+          "label": "GitHub Actions",
+          "detail": "自動テスト 10 月分 $3.95",
+          "yen": 649
         }
       ]
     }
