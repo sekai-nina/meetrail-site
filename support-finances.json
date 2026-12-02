@@ -120,7 +120,7 @@
     {
       "month": "2026-11",
       "supportYen": 2305,
-      "actualExpenseYen": 14106,
+      "actualExpenseYen": 14755,
       "estimatedExpenseYen": 0,
       "items": [
         {
@@ -137,6 +137,11 @@
           "label": "Blacksmith",
           "detail": "自動テスト 11/1〜25 分 $22.22",
           "yen": 3675
+        },
+        {
+          "label": "GitHub Actions",
+          "detail": "自動テスト 10 月分 $3.95",
+          "yen": 649
         }
       ]
     }
