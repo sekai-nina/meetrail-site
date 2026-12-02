@@ -22,52 +22,52 @@
     {
       "month": "2026-05",
       "supportYen": 0,
-      "actualExpenseYen": 4081,
+      "actualExpenseYen": 3959,
       "estimatedExpenseYen": 0,
       "items": [
         {
           "label": "Supabase",
           "detail": "データベース・Pro プラン $25",
-          "yen": 4081
+          "yen": 3959
         }
       ]
     },
     {
       "month": "2026-06",
       "supportYen": 0,
-      "actualExpenseYen": 4168,
+      "actualExpenseYen": 3959,
       "estimatedExpenseYen": 0,
       "items": [
         {
           "label": "Supabase",
           "detail": "データベース・Pro プラン $25",
-          "yen": 4168
+          "yen": 3959
         }
       ]
     },
     {
       "month": "2026-07",
       "supportYen": 0,
-      "actualExpenseYen": 4220,
+      "actualExpenseYen": 3959,
       "estimatedExpenseYen": 0,
       "items": [
         {
           "label": "Supabase",
           "detail": "データベース・Pro プラン $25",
-          "yen": 4220
+          "yen": 3959
         }
       ]
     },
     {
       "month": "2026-08",
       "supportYen": 0,
-      "actualExpenseYen": 12220,
+      "actualExpenseYen": 12049,
       "estimatedExpenseYen": 0,
       "items": [
         {
           "label": "Supabase",
           "detail": "データベース・Pro プラン $25",
-          "yen": 4130
+          "yen": 3959
         },
         {
           "label": "ココナラ",
