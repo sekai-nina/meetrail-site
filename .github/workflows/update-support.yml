@@ -1,6 +1,5 @@
 # 応援金の自動更新 (sekai-nina/meet-greet-app#2159)。
 # Stripe の決済リンク経由の応援金 (手数料を引いた手取り) を 1 日 1 回 support-finances.json に反映する。
-# 応援が入ると Stripe の通知から Edge Function (supabase/functions/stripe-support-webhook) がこれを手動実行として起動する。
 # 公開リポジトリなので、Stripe のキーを使うのは定時実行と手動実行だけ (= PR では動かさない)。
 name: 応援金の自動更新
 
