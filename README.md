@@ -95,7 +95,7 @@ python3 -m http.server 8000
 - `version`: 形式の版。現在は `1`。
 - `updatedAt`: 最終更新日（`YYYY-MM-DD`）、未公開なら `null`。
 - `paymentUrl`: 承認済みの Stripe Payment Links（`https://buy.stripe.com/…` / `https://donate.stripe.com/…`）。未設定なら `null`。
-- `months`: 月ごとの `month`（`YYYY-MM`）、`supportYen`（応援金）、`actualExpenseYen`（実費）、`estimatedExpenseYen`（利用割合から算出した共通費などの概算）。同月は一度だけ登録する。
+- `months`: 月ごとの `month`（`YYYY-MM`）、`supportYen`（応援金）、`actualExpenseYen`（実費）、`estimatedExpenseYen`（引き落としがまだない月の運営費を前月の実費で見積もった概算。引き落とし後に実費へ置き換えて 0 に戻す）。同月は一度だけ登録する。
 
 例（説明用。公開ファイルには実際の確認済みの金額だけを入れる）:
 
