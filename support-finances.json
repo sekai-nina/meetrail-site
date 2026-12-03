@@ -144,6 +144,12 @@
           "yen": 649
         }
       ]
+    },
+    {
+      "month": "2026-12",
+      "supportYen": 0,
+      "actualExpenseYen": 0,
+      "estimatedExpenseYen": 0
     }
   ]
 }
