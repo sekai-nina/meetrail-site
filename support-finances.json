@@ -48,26 +48,26 @@
     {
       "month": "2026-07",
       "supportYen": 0,
-      "actualExpenseYen": 3959,
+      "actualExpenseYen": 4107,
       "estimatedExpenseYen": 0,
       "items": [
         {
           "label": "Supabase",
           "detail": "データベース・Pro プラン $25",
-          "yen": 3959
+          "yen": 4107
         }
       ]
     },
     {
       "month": "2026-08",
       "supportYen": 0,
-      "actualExpenseYen": 12049,
+      "actualExpenseYen": 12100,
       "estimatedExpenseYen": 0,
       "items": [
         {
           "label": "Supabase",
           "detail": "データベース・Pro プラン $25",
-          "yen": 3959
+          "yen": 4010
         },
         {
           "label": "ココナラ",
@@ -84,26 +84,26 @@
     {
       "month": "2026-09",
       "supportYen": 0,
-      "actualExpenseYen": 4407,
+      "actualExpenseYen": 4371,
       "estimatedExpenseYen": 0,
       "items": [
         {
           "label": "Supabase",
           "detail": "データベース・Pro プランと税 $27.50",
-          "yen": 4407
+          "yen": 4371
         }
       ]
     },
     {
       "month": "2026-10",
       "supportYen": 0,
-      "actualExpenseYen": 9289,
+      "actualExpenseYen": 9237,
       "estimatedExpenseYen": 0,
       "items": [
         {
           "label": "Supabase",
           "detail": "データベース・Pro プランと税 $27.50",
-          "yen": 4472
+          "yen": 4420
         },
         {
           "label": "Blacksmith",
