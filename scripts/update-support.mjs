@@ -1,7 +1,9 @@
 // 応援金の自動更新 (sekai-nina/meet-greet-app#2159)。
-// support-finances.json の paymentUrl の決済リンク経由で受け取った応援金を Stripe から読み、
-// JSON に載っている月ごとに、Stripe の手数料を引いた手取り (返金分を除く) を supportYen に書く。
-// 運営費が未入力の月は JSON に無いので触らない (= 0 円の運営費を作らない。運営費を入れた後の実行で埋まる)。
+// support-finances.json の決済リンク経由で受け取った応援金を Stripe から読み、
+// 応援の受付開始月から今月 (JST) までの手取り (Stripe の手数料と返金を引いた額) を合計して、
+// 受け取った月ではなく、まだまかなえていない古い月の運営費から順に supportYen へ充てる。
+// 載っている最後の月まで埋まって余った分は、その最後の月に足す (= 受け取った総額は合計の行と一致する)。
+// 運営費が未入力の月は JSON に無いので触らない (= 0 円の運営費を作らない。運営費を入れた後の実行で充てる)。
 //
 // 使い方: STRIPE_API_KEY=<読み取り専用の制限付きキー> node scripts/update-support.mjs
 // 依存なし (Node 20 以上の fetch)。キーは GitHub Actions の Secrets からだけ渡す。
@@ -190,6 +192,39 @@ async function monthlyNetYenForMonth(subscriptionIds, month, apiKey) {
   return sum;
 }
 
+/** `2026-11` から `2027-01` までの月を古い順に */
+export function monthsBetween(from, to) {
+  const months = [];
+  let [year, month] = from.split('-').map(Number);
+  for (;;) {
+    const key = `${year}-${String(month).padStart(2, '0')}`;
+    if (key > to) return months;
+    months.push(key);
+    month += 1;
+    if (month > 12) { month = 1; year += 1; }
+  }
+}
+
+/**
+ * 受け取った応援金の総額を、受付開始月以降の月へ古い順に運営費 (実費 + 概算) まで充てる。
+ * 余りは最後の月に足す。受付開始前の月は 0 (= 開発者が負担した月には充てない)。
+ * 戻り値は month → 充てた額。
+ */
+export function allocateSupport(months, totalYen, startMonth) {
+  const allocation = new Map(months.map((row) => [row.month, 0]));
+  const eligible = months.filter((row) => !startMonth || row.month >= startMonth).sort((a, b) => a.month.localeCompare(b.month));
+  if (eligible.length === 0) return allocation;
+  let remainingYen = totalYen;
+  for (const row of eligible) {
+    const yen = Math.min(remainingYen, row.actualExpenseYen + row.estimatedExpenseYen);
+    allocation.set(row.month, yen);
+    remainingYen -= yen;
+  }
+  const last = eligible.at(-1).month;
+  allocation.set(last, allocation.get(last) + remainingYen);
+  return allocation;
+}
+
 /** JSON を更新する。変わったら true */
 export async function updateSupportFinances({ path, apiKey, now = new Date(), netYenFor }) {
   const data = JSON.parse(await readFile(path, 'utf8'));
@@ -211,10 +246,23 @@ export async function updateSupportFinances({ path, apiKey, now = new Date(), ne
         (oneTimeLinkId ? await netYenForMonth(oneTimeLinkId, month, apiKey) : 0) +
         (await monthlyNetYenForMonth(subscriptionIds, month, apiKey));
     })());
+  const sortedMonths = data.months.map((row) => row.month).sort();
+  const startMonth = data.supportStartMonth ?? sortedMonths[0];
+  if (!startMonth) {
+    console.log('月が未入力なので何もしない');
+    return false;
+  }
+  let totalYen = 0;
+  for (const month of monthsBetween(startMonth, jstDate(now).slice(0, 7))) {
+    const yen = await resolveNet(month);
+    console.log(`${month}: 受け取り ${yen}`);
+    totalYen += yen;
+  }
+  const allocation = allocateSupport(data.months, totalYen, data.supportStartMonth ?? null);
   let isChanged = false;
   for (const row of data.months) {
-    const supportYen = await resolveNet(row.month);
-    console.log(`${row.month}: ${row.supportYen} → ${supportYen}`);
+    const supportYen = allocation.get(row.month);
+    console.log(`${row.month}: 充当 ${row.supportYen} → ${supportYen}`);
     if (row.supportYen !== supportYen) {
       row.supportYen = supportYen;
       isChanged = true;
