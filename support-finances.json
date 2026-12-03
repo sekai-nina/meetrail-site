@@ -35,39 +35,39 @@
     {
       "month": "2026-06",
       "supportYen": 0,
-      "actualExpenseYen": 3959,
+      "actualExpenseYen": 5703,
       "estimatedExpenseYen": 0,
       "items": [
         {
           "label": "Supabase",
-          "detail": "データベース・Pro プラン $25",
-          "yen": 3959
+          "detail": "データベース・Pro プラン（引き落とし額）",
+          "yen": 5703
         }
       ]
     },
     {
       "month": "2026-07",
       "supportYen": 0,
-      "actualExpenseYen": 4107,
+      "actualExpenseYen": 5697,
       "estimatedExpenseYen": 0,
       "items": [
         {
           "label": "Supabase",
-          "detail": "データベース・Pro プラン $25（請求全体の 72.1%）",
-          "yen": 4107
+          "detail": "データベース・Pro プラン（引き落とし額）",
+          "yen": 5697
         }
       ]
     },
     {
       "month": "2026-08",
       "supportYen": 0,
-      "actualExpenseYen": 12100,
+      "actualExpenseYen": 13704,
       "estimatedExpenseYen": 0,
       "items": [
         {
           "label": "Supabase",
-          "detail": "データベース・Pro プラン $25（請求全体の 71.4%）",
-          "yen": 4010
+          "detail": "データベース・Pro プラン（引き落とし額）",
+          "yen": 5614
         },
         {
           "label": "ココナラ",
@@ -84,26 +84,26 @@
     {
       "month": "2026-09",
       "supportYen": 0,
-      "actualExpenseYen": 4371,
+      "actualExpenseYen": 6119,
       "estimatedExpenseYen": 0,
       "items": [
         {
           "label": "Supabase",
-          "detail": "データベース・Pro プランと税 $27.50（請求全体の 71.4%）",
-          "yen": 4371
+          "detail": "データベース・Pro プランと税（引き落とし額）",
+          "yen": 6119
         }
       ]
     },
     {
       "month": "2026-10",
       "supportYen": 0,
-      "actualExpenseYen": 9237,
+      "actualExpenseYen": 10949,
       "estimatedExpenseYen": 0,
       "items": [
         {
           "label": "Supabase",
-          "detail": "データベース・Pro プランと税 $27.50（請求全体の 72.1%）",
-          "yen": 4420
+          "detail": "データベース・Pro プランと税（引き落とし額）",
+          "yen": 6132
         },
         {
           "label": "Blacksmith",
