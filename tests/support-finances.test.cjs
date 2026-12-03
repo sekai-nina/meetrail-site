@@ -69,13 +69,35 @@ test('最新の月にまかなえた割合と残りを出し、月ごとの表�
   assert.deepEqual(total, ['2026年10月からの合計', '17,931円', '1,500円', '8.3%']);
 });
 
-test('運営費を超えたら割合は 100% 超、棒は 100% で止める', async () => {
-  const els = await render({ version: 1, updatedAt: null, paymentUrl: null, months: [
-    { month: '2026-11', supportYen: 12000, actualExpenseYen: 10000, estimatedExpenseYen: 0 },
+test('運営費を超えた応援金は 100% で止め、余りは翌月に繰り越す', async () => {
+  const els = await render({ version: 1, updatedAt: null, paymentUrl: null, supportStartMonth: '2026-11', months: [
+    { month: '2026-10', supportYen: 0, actualExpenseYen: 9237, estimatedExpenseYen: 0 },
+    { month: '2026-11', supportYen: 17498, actualExpenseYen: 14755, estimatedExpenseYen: 0 },
   ] });
-  assert.equal(els['coverage-percent'].textContent, '120.0%');
+  assert.equal(els['coverage-percent'].textContent, '100.0%');
   assert.equal(els['coverage-fill'].style.width, '100%');
-  assert.match(els['coverage-remaining'].textContent, /まかなえています/);
+  assert.equal(els['coverage-amounts'].textContent, '応援金 14,755円 ／ 運営費 14,755円');
+  assert.equal(els['coverage-remaining'].textContent, '2026年11月の運営費は応援でまかなえています。余った 2,743円 は2026年12月に繰り越します。');
+  const rows = els['finance-rows'].children.map((r) => r.children.map((c) => c.textContent));
+  assert.deepEqual(rows[0], ['2026年12月（繰越）', '—', '2,743円', '—']);
+  assert.deepEqual(rows[1], ['2026年11月', '14,755円', '14,755円', '100.0%']);
+  const total = els['finance-total-row'].children[0].children.map((c) => c.textContent);
+  assert.deepEqual(total, ['2026年11月からの合計', '14,755円', '14,755円', '100.0%']);
+});
+
+test('12 月の余りは翌年 1 月に繰り越す', async () => {
+  const els = await render({ version: 1, updatedAt: null, paymentUrl: null, months: [
+    { month: '2026-12', supportYen: 1200, actualExpenseYen: 1000, estimatedExpenseYen: 0 },
+  ] });
+  assert.equal(els['finance-rows'].children[0].children[0].textContent, '2027年1月（繰越）');
+});
+
+test('運営費に届かなければ繰越の行は出さない', async () => {
+  const els = await render({ version: 1, updatedAt: null, paymentUrl: null, months: [
+    { month: '2026-11', supportYen: 1000, actualExpenseYen: 1000, estimatedExpenseYen: 0 },
+  ] });
+  assert.equal(els['finance-rows'].children.length, 1);
+  assert.doesNotMatch(els['coverage-remaining'].textContent, /繰り越/);
 });
 
 test('運営費も応援も 0 円の月は「まかなえています」と言わない', async () => {

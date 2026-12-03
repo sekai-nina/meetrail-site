@@ -92,6 +92,13 @@
   // 概算があるときだけ「運営費は実費と概算の合計」と書く (= 「AI 代は 0 円」と読ませない)
   if (total.estimatedExpenseYen > 0) byId('finance-estimated-note').hidden = false;
   const sorted = [...data.months].sort((a, b) => b.month.localeCompare(a.month));
+  const isFunded = (row) => supportStartMonth === null || row.month >= supportStartMonth;
+  // 運営費を超えた応援金は翌月に繰り越す (= 最新の月は 100% で止め、余りは翌月の行に出す)
+  const nextMonth = (m) => { const [y, mo] = m.split('-').map(Number); return mo === 12 ? `${y + 1}-01` : `${y}-${String(mo + 1).padStart(2, '0')}`; };
+  const latestExpenseYen = sorted[0].actualExpenseYen + sorted[0].estimatedExpenseYen;
+  const carryYen = isFunded(sorted[0]) ? Math.max(sorted[0].supportYen - latestExpenseYen, 0) : 0;
+  const carryMonth = nextMonth(sorted[0].month);
+  if (carryYen > 0) sorted[0] = { ...sorted[0], supportYen: latestExpenseYen };
   // 最新の月は、運営費のうち応援でまかなえた割合を大きく出す
   const latest = sorted[0];
   const latestCoverage = coverageOf(latest);
@@ -100,7 +107,7 @@
   byId('coverage-percent').textContent = latestCoverage.percent === null ? '' : pct(latestCoverage.percent);
   setBar(byId('coverage-bar'), byId('coverage-fill'), latestCoverage.barPercent);
   byId('coverage-amounts').textContent = `応援金 ${money(latest.supportYen)} ／ 運営費 ${money(latestCoverage.expenseYen)}`;
-  byId('coverage-remaining').textContent = coverageMessage(latestCoverage, latestLabel);
+  byId('coverage-remaining').textContent = coverageMessage(latestCoverage, latestLabel) + (carryYen > 0 ? `余った ${money(carryYen)} は${yearMonth(carryMonth)}に繰り越します。` : '');
   byId('coverage').hidden = false;
   // 月ごとの表
   const cell = (tag, text, className) => {
@@ -116,6 +123,11 @@
     const { percent } = coverageOf(row);
     return percent === null ? '—' : pct(percent);
   };
+  if (carryYen > 0) {
+    const tr = document.createElement('tr');
+    tr.append(cell('th', `${yearMonth(carryMonth)}（繰越）`), cell('td', '—', 'num'), cell('td', money(carryYen), 'num'), cell('td', '—', 'num'));
+    byId('finance-rows').append(tr);
+  }
   for (const row of sorted) {
     const tr = document.createElement('tr');
     tr.append(
@@ -127,7 +139,6 @@
     byId('finance-rows').append(tr);
   }
   // 合計は応援の受付開始月から (= 開発者が負担した月を分母に入れて割合を低く見せない)
-  const isFunded = (row) => supportStartMonth === null || row.month >= supportStartMonth;
   const funded = sorted.filter(isFunded);
   if (funded.length) {
     const fundedSupportYen = funded.reduce((sum, row) => sum + row.supportYen, 0);
