@@ -113,4 +113,13 @@ python3 -m http.server 8000
 - 手で回すときは Actions の「応援金の自動更新」→ Run workflow。ローカルでは回さない (キーを手元に置かない)
 - 60 日間リポジトリに動きが無いと GitHub が定時実行を止める。止まったら Actions 画面から有効にし直す
 
+### 応援金の即時更新 (Stripe の通知)
+
+応援の支払い・返金があると、Stripe の Webhook が Supabase の Edge Function `stripe-support-webhook` (`supabase/functions/stripe-support-webhook/index.ts`、プロジェクト meet-greet) を呼び、署名を確かめてから上の「応援金の自動更新」を main で起動する。通知の中身は起動の合図にだけ使い、金額は Actions 側が Stripe から読み直す。毎日の定時実行はそのまま残す (通知を取りこぼしても翌日には揃う)。
+
+- 配るときは JWT 検証をオフにする (Stripe は Supabase の JWT を持たない。代わりに Stripe の署名を検証する)
+- Stripe の Webhook エンドポイント: `https://gmiujrdnnzgiskzsnjwm.supabase.co/functions/v1/stripe-support-webhook`、イベントは `checkout.session.completed` / `checkout.session.async_payment_succeeded` / `invoice.paid` / `charge.refunded`
+- Edge Function Secrets: `STRIPE_SUPPORT_WEBHOOK_SECRET` (Webhook の署名シークレット `whsec_...`)、`GITHUB_SUPPORT_DISPATCH_TOKEN` (fine-grained トークン。対象は sekai-nina/meetrail-site だけ、権限は Actions の Read and write だけ)
+- トークンの期限が切れると即時更新だけ止まる (定時実行は動く)。期限前に作り直して Secrets を差し替える
+
 実費と概算を混同しない。支援者や開発者の個人情報は記入しない。決済手数料・返金や費用の対象範囲は公開前に決め、集計を揃える。Stripe の受取主体・受付可否を確認できるまではリンクを設定しない。
