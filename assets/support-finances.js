@@ -126,17 +126,32 @@
     );
     byId('finance-rows').append(tr);
   }
-  // 合計 (一番古い月から)
-  const totalRow = document.createElement('tr');
-  const totalExpense = total.actualExpenseYen + total.estimatedExpenseYen;
-  const totalCoverage = coverageOf({ supportYen: total.supportYen, actualExpenseYen: totalExpense, estimatedExpenseYen: 0 });
-  totalRow.append(
-    cell('th', `${yearMonth(sorted.at(-1).month)}からの合計`),
-    cell('td', money(totalExpense), 'num'),
-    cell('td', money(total.supportYen), 'num'),
-    cell('td', totalCoverage.percent === null ? '—' : pct(totalCoverage.percent), 'num')
-  );
-  byId('finance-total-row').append(totalRow);
+  // 合計は応援の受付開始月から (= 開発者が負担した月を分母に入れて割合を低く見せない)
+  const isFunded = (row) => supportStartMonth === null || row.month >= supportStartMonth;
+  const funded = sorted.filter(isFunded);
+  if (funded.length) {
+    const fundedSupportYen = funded.reduce((sum, row) => sum + row.supportYen, 0);
+    const fundedExpenseYen = funded.reduce((sum, row) => sum + row.actualExpenseYen + row.estimatedExpenseYen, 0);
+    const totalCoverage = coverageOf({ supportYen: fundedSupportYen, actualExpenseYen: fundedExpenseYen, estimatedExpenseYen: 0 });
+    const totalRow = document.createElement('tr');
+    totalRow.append(
+      cell('th', `${yearMonth(funded.at(-1).month)}からの合計`),
+      cell('td', money(fundedExpenseYen), 'num'),
+      cell('td', money(fundedSupportYen), 'num'),
+      cell('td', totalCoverage.percent === null ? '—' : pct(totalCoverage.percent), 'num')
+    );
+    byId('finance-total-row').append(totalRow);
+  }
+  // 受付開始前の月の運営費は、開発者が負担した額として注記に出す
+  const selfFunded = sorted.filter((row) => !isFunded(row));
+  if (selfFunded.length) {
+    const first = selfFunded.at(-1).month;
+    const last = selfFunded[0].month;
+    const lastLabel = first.slice(0, 4) === last.slice(0, 4) ? `${Number(last.slice(5))}月` : yearMonth(last);
+    const range = first === last ? yearMonth(first) : `${yearMonth(first)}〜${lastLabel}`;
+    const selfFundedYen = selfFunded.reduce((sum, row) => sum + row.actualExpenseYen + row.estimatedExpenseYen, 0);
+    byId('support-start-note').textContent = `応援の受付は ${yearMonth(supportStartMonth)}から始めました。それより前の運営費（${range}の ${money(selfFundedYen)}）は開発者が負担しています。`;
+  }
   // 月ごとの内訳は折りたたむ (= 表を主にする)
   for (const row of sorted) {
     if (!row.items?.length) continue;

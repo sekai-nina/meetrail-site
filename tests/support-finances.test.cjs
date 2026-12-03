@@ -169,3 +169,14 @@ test('受付開始月が不正なら全体をエラーにする', async () => {
   const els = await render({ version: 1, updatedAt: null, paymentUrl: null, supportStartMonth: '2026/11', months: [] });
   assert.match(els['support-payment-status'].textContent, /確認できません/);
 });
+
+test('合計は受付開始月からにし、それより前の運営費は開発者の負担として注記に出す', async () => {
+  const els = await render({ version: 1, updatedAt: null, paymentUrl: null, supportStartMonth: '2026-11', months: [
+    { month: '2026-05', supportYen: 0, actualExpenseYen: 3959, estimatedExpenseYen: 0 },
+    { month: '2026-10', supportYen: 0, actualExpenseYen: 9289, estimatedExpenseYen: 0 },
+    { month: '2026-11', supportYen: 8665, actualExpenseYen: 14755, estimatedExpenseYen: 0 },
+  ] });
+  const total = els['finance-total-row'].children[0].children.map((c) => c.textContent);
+  assert.deepEqual(total, ['2026年11月からの合計', '14,755円', '8,665円', '58.7%']);
+  assert.equal(els['support-start-note'].textContent, '応援の受付は 2026年11月から始めました。それより前の運営費（2026年5月〜10月の 13,248円）は開発者が負担しています。');
+});

@@ -1,11 +1,12 @@
 # 応援金の自動更新 (sekai-nina/meet-greet-app#2159)。
-# Stripe の決済リンク経由の応援金 (手数料を引いた手取り) を 1 日 1 回 support-finances.json に反映する。
+# Stripe の決済リンク経由の応援金 (手数料を引いた手取り) を 30 分ごとに support-finances.json に反映する。
+# GitHub の定時実行は混むと遅れたり飛ばされたりするので、30 分おきに動く保証はない (変わらない回は何もコミットしない)。
 # 公開リポジトリなので、Stripe のキーを使うのは定時実行と手動実行だけ (= PR では動かさない)。
 name: 応援金の自動更新
 
 on:
   schedule:
-    - cron: '0 18 * * *' # 毎日 03:00 JST
+    - cron: '*/30 * * * *' # 30 分ごと
   workflow_dispatch:
 
 permissions:
