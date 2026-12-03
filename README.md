@@ -95,7 +95,7 @@ python3 -m http.server 8000
 - `version`: 形式の版。現在は `1`。
 - `updatedAt`: 最終更新日（`YYYY-MM-DD`）、未公開なら `null`。
 - `paymentUrl`: 承認済みの Stripe Payment Links（`https://buy.stripe.com/…` / `https://donate.stripe.com/…`）。未設定なら `null`。
-- `months`: 月ごとの `month`（`YYYY-MM`）、`supportYen`（応援金）、`actualExpenseYen`（実費）、`estimatedExpenseYen`（利用割合から算出した共通費などの概算）。同月は一度だけ登録する。
+- `months`: 月ごとの `month`（`YYYY-MM`）、`supportYen`（その月の運営費に充てた応援金。受け取った月とは限らない）、`actualExpenseYen`（実費）、`estimatedExpenseYen`（利用割合から算出した共通費などの概算）。同月は一度だけ登録する。
 
 例（説明用。公開ファイルには実際の確認済みの金額だけを入れる）:
 
@@ -107,7 +107,8 @@ python3 -m http.server 8000
 
 `.github/workflows/update-support.yml` が毎日 03:00 JST に `scripts/update-support.mjs` を実行し、`paymentUrl` の決済リンク経由の応援金を Stripe から集計して `supportYen` に書く (手数料と返金を引いた手取り)。
 
-- 書き換えるのは JSON に載っている月だけ。運営費が未入力の月は足さない (運営費を入れた後の実行で応援金が埋まる)
+- 応援の受付開始月 (`supportStartMonth`) から今月までに受け取った手取りを合計し、受け取った月ではなく、まだまかなえていない古い月の運営費 (実費 + 概算) から順に `supportYen` へ充てる。最後の月まで埋まった余りは最後の月に足す (合計の行は受け取った総額と一致する)
+- 書き換えるのは JSON に載っている月だけ。運営費が未入力の月は足さない (その月に入った応援金は、前の月の不足分に充てる。運営費を入れた後の実行で余りが回る)
 - Secrets `STRIPE_SUPPORT_READ_KEY` に Stripe の**読み取り専用の制限付きキー** (`rk_...`) を入れる。権限は Checkout Sessions / Payment Links / PaymentIntents / Charges / Balance transactions の読み取りのみ
 - 手で回すときは Actions の「応援金の自動更新」→ Run workflow。ローカルでは回さない (キーを手元に置かない)
 - 60 日間リポジトリに動きが無いと GitHub が定時実行を止める。止まったら Actions 画面から有効にし直す

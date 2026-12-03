@@ -9,6 +9,8 @@ import {
   expandSession,
   jstDate,
   jstMonthRange,
+  allocateSupport,
+  monthsBetween,
   netYenOf,
   netYenOfInvoice,
   PendingBalanceError,
@@ -94,7 +96,12 @@ test('変わらなければ書き込まない', async () => {
     months: [{ month: '2026-11', supportYen: 964, actualExpenseYen: 10431, estimatedExpenseYen: 0 }],
   };
   const file = await withJson(original);
-  const isChanged = await updateSupportFinances({ path: file, apiKey: 'rk_test', netYenFor: async () => 964 });
+  const isChanged = await updateSupportFinances({
+    path: file,
+    apiKey: 'rk_test',
+    now: new Date('2026-11-27T00:00:00Z'),
+    netYenFor: async () => 964,
+  });
   assert.equal(isChanged, false);
   assert.deepEqual(JSON.parse(await readFile(file, 'utf8')), original);
 });
@@ -169,4 +176,47 @@ test('毎月の応援だけ設定されていても集計する', async () => {
   const isChanged = await updateSupportFinances({ path: file, apiKey: 'rk_test', netYenFor: async () => 288 });
   assert.equal(isChanged, true);
   assert.equal(JSON.parse(await readFile(file, 'utf8')).months[0].supportYen, 288);
+});
+
+test('受付開始月から今月までの月を古い順に並べる (年をまたぐ)', () => {
+  assert.deepEqual(monthsBetween('2026-11', '2027-01'), ['2026-11', '2026-12', '2027-01']);
+  assert.deepEqual(monthsBetween('2026-12', '2026-11'), []);
+});
+
+test('応援金はまかなえていない古い月から順に充て、余りは最後の月に足す', () => {
+  const months = [
+    { month: '2026-10', supportYen: 0, actualExpenseYen: 9000, estimatedExpenseYen: 0 },
+    { month: '2026-11', supportYen: 0, actualExpenseYen: 1000, estimatedExpenseYen: 0 },
+    { month: '2026-12', supportYen: 0, actualExpenseYen: 500, estimatedExpenseYen: 0 },
+  ];
+  const partial = allocateSupport(months, 1200, '2026-11');
+  assert.deepEqual([...partial], [['2026-10', 0], ['2026-11', 1000], ['2026-12', 200]]);
+  const surplus = allocateSupport(months, 2000, '2026-11');
+  assert.deepEqual([...surplus], [['2026-10', 0], ['2026-11', 1000], ['2026-12', 1000]]);
+});
+
+test('運営費が未入力の今月に入った応援金は、前の月の不足分に充てる', async () => {
+  const file = await withJson({
+    version: 1,
+    updatedAt: '2026-11-27',
+    paymentUrl: 'https://buy.stripe.com/abc',
+    supportStartMonth: '2026-11',
+    months: [
+      { month: '2026-10', supportYen: 0, actualExpenseYen: 9289, estimatedExpenseYen: 0 },
+      { month: '2026-11', supportYen: 2305, actualExpenseYen: 14755, estimatedExpenseYen: 0 },
+    ],
+  });
+  const received = { '2026-11': 2305, '2026-12': 2519 };
+  const isChanged = await updateSupportFinances({
+    path: file,
+    apiKey: 'rk_test',
+    now: new Date('2026-12-03T10:00:00Z'),
+    netYenFor: async (month) => received[month] ?? 999,
+  });
+  assert.equal(isChanged, true);
+  const data = JSON.parse(await readFile(file, 'utf8'));
+  assert.equal(data.months.length, 2);
+  assert.equal(data.months[0].supportYen, 0); // 受付開始前の月には充てない
+  assert.equal(data.months[1].supportYen, 4824);
+  assert.equal(data.updatedAt, '2026-12-03');
 });
