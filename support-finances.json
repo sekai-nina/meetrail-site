@@ -22,13 +22,13 @@
     {
       "month": "2026-05",
       "supportYen": 0,
-      "actualExpenseYen": 3959,
+      "actualExpenseYen": 4261,
       "estimatedExpenseYen": 0,
       "items": [
         {
           "label": "Supabase",
-          "detail": "データベース・Pro プラン $25",
-          "yen": 3959
+          "detail": "データベース・Pro プラン（引き落とし額）",
+          "yen": 4261
         }
       ]
     },
