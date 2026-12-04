@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "updatedAt": "2026-12-04",
+  "updatedAt": "2026-12-05",
   "paymentUrl": "https://buy.stripe.com/5kQ9AV4MA2ElfUPgKh5os0g",
   "supportStartMonth": "2026-11",
   "monthlyPayments": [
@@ -119,7 +119,7 @@
     },
     {
       "month": "2026-11",
-      "supportYen": 22986,
+      "supportYen": 24234,
       "actualExpenseYen": 14755,
       "estimatedExpenseYen": 0,
       "items": [
