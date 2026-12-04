@@ -105,7 +105,7 @@ python3 -m http.server 8000
 
 ### 応援金の自動更新
 
-`.github/workflows/update-support.yml` が 30 分ごと (GitHub が混むと遅れる) に `scripts/update-support.mjs` を実行し、`paymentUrl` の決済リンク経由の応援金を Stripe から集計して `supportYen` に書く (手数料と返金を引いた手取り)。
+`.github/workflows/update-support.yml` が 1 日 1 回 (日本時間 4:17。GitHub が混むと遅れる) に `scripts/update-support.mjs` を実行し、`paymentUrl` の決済リンク経由の応援金を Stripe から集計して `supportYen` に書く (手数料と返金を引いた手取り)。
 
 - 応援の受付開始月 (`supportStartMonth`) から今月までに受け取った手取りを合計し、受け取った月ではなく、まだまかなえていない古い月の運営費 (実費 + 概算) から順に `supportYen` へ充てる。最後の月まで埋まった余りは最後の月に足す (合計の行は受け取った総額と一致する)
 - 書き換えるのは JSON に載っている月だけ。運営費が未入力の月は足さない (その月に入った応援金は、前の月の不足分に充てる。運営費を入れた後の実行で余りが回る)
