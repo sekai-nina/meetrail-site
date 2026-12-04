@@ -901,6 +901,10 @@ a:hover {
 .doc .support-monthly__label { font-size: 0.875rem; color: var(--ink-muted); margin: 0 0 8px; }
 .doc .support-monthly__links { display: flex; flex-wrap: wrap; gap: 8px; margin: 0; }
 .doc .support-monthly__portal { font-size: 0.875rem; margin: 8px 0 0; }
+/* 応援してくださった方の名前。長い名前でも横にはみ出さないよう折り返す */
+.doc .supporters__note { color: var(--ink-muted); font-size: 0.875rem; }
+.doc .supporters { display: flex; flex-wrap: wrap; gap: 8px; list-style: none; margin: 12px 0 0; padding: 0; }
+.doc .supporters li { margin: 0; padding: 4px 12px; border-radius: 999px; background: var(--chip); color: var(--ink); font-size: 0.875rem; line-height: 1.6; overflow-wrap: anywhere; }
 /* スマホ幅でもヘッダーの 5 項目を 1 行に収める (= 「応援する」だけ 2 行目に落ちない) */
 @media (max-width: 600px) {
   .site-nav { gap: 10px; font-size: 13px; }

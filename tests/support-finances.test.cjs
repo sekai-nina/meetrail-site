@@ -202,3 +202,16 @@ test('合計は受付開始月からにし、それより前の運営費は開�
   assert.deepEqual(total, ['2026年11月からの合計', '14,755円', '8,665円', '58.7%']);
   assert.equal(els['support-start-note'].textContent, '応援の受付は 2026年11月から始めました。それより前の運営費（2026年5月〜10月の 13,248円）は開発者が負担しています。');
 });
+
+test('応援してくださった方の名前を並べ、不正な名前だけ飛ばす', async () => {
+  const els = await render({ version: 1, updatedAt: null, paymentUrl: null, supporters: ['  ひなた  ', '', 42, 'あ'.repeat(31), 'おひさま'], months: [] });
+  assert.equal(els['supporters'].hidden, false);
+  assert.deepEqual(els['supporters-list'].children.map((li) => li.textContent), ['ひなた', 'おひさま']);
+});
+
+test('名前が無ければ応援してくださった方の欄を出さない', async () => {
+  for (const supporters of [undefined, [], 'ひなた', ['']]) {
+    const els = await render({ version: 1, updatedAt: null, paymentUrl: null, supporters, months: [] });
+    assert.equal(els['supporters'], undefined); // 触っていない = HTML の hidden のまま
+  }
+});

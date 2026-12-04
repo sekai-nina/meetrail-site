@@ -78,6 +78,20 @@
     byId('support-portal').href = data.portalUrl;
     byId('support-monthly').hidden = false;
   }
+  // 応援してくださった方の名前 (任意、手入力)。収支とは別に出し、不正な名前だけ飛ばす (= 1 件の入力ミスでページを止めない)
+  const SUPPORTER_NAME_MAX = 30;
+  const supporterNames = (Array.isArray(data.supporters) ? data.supporters : [])
+    .filter((name) => typeof name === 'string')
+    .map((name) => name.trim())
+    .filter((name) => name.length > 0 && [...name].length <= SUPPORTER_NAME_MAX);
+  if (supporterNames.length) {
+    for (const name of supporterNames) {
+      const li = document.createElement('li');
+      li.textContent = name;
+      byId('supporters-list').append(li);
+    }
+    byId('supporters').hidden = false;
+  }
   if (!data.months.length) { byId('finance-status').textContent = '収支の公開は準備中です。'; return; }
   const seen = new Set();
   const total = { supportYen: 0, actualExpenseYen: 0, estimatedExpenseYen: 0 };

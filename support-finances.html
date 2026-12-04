@@ -24,7 +24,7 @@
       href="https://fonts.googleapis.com/css2?family=LINE+Seed+JP:wght@400;700;800&display=swap"
       rel="stylesheet"
     />
-    <link rel="stylesheet" href="assets/style.css?v=9" />
+    <link rel="stylesheet" href="assets/style.css?v=10" />
   </head>
   <body>
     <header class="site-header">
@@ -78,6 +78,12 @@
         <div id="finance-details"></div>
         <p id="finance-updated"></p>
       </div>
+      <!-- 応援してくださった方のうち、掲載してよいと答えた方の名前。support-finances.json の supporters (手入力) から出す。空なら出さない -->
+      <section id="supporters" hidden>
+        <h2>応援してくださった方</h2>
+        <p class="supporters__note">掲載してよいとお知らせくださった方のお名前です（敬称略）。掲載をやめたいときは <a href="support.html">お問い合わせ</a> からご連絡ください。</p>
+        <ul id="supporters-list" class="supporters"></ul>
+      </section>
     </div></main>
     <script src="assets/support-finances.js" defer></script>
     <footer class="site-footer">
