@@ -33,7 +33,8 @@
     "ごしょうがわら",
     "パムサワ",
     "かずたけ",
-    "Frozty"
+    "Frozty",
+    "たくぞー"
   ],
   "months": [
     {
@@ -163,5 +164,8 @@
       ]
     }
   ],
-  "supporterCount": 43
+  "supporterCount": 43,
+  "supporterReviewed": [
+    "f639395f80d214fd"
+  ]
 }
