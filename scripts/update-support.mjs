@@ -6,8 +6,14 @@
 // 運営費が未入力の月は JSON に無いので触らない (= 0 円の運営費を作らない。運営費を入れた後の実行で充てる)。
 //
 // 使い方: STRIPE_API_KEY=<読み取り専用の制限付きキー> node scripts/update-support.mjs
+//
+// --propose-supporters を付けると、応援金ではなく「応援ページに載せる名前」を集める。
+// 決済ページの任意の入力欄に入った名前のうち、まだ確認していないものを supporters に足し、
+// 確認済みの印 (セッション ID のハッシュ) を supporterReviewed に足す。
+// ワークフローはこれを main ではなく確認待ちのブランチに書き、PR をマージしたら載る (= 確認してから載せる)。
 // 依存なし (Node 20 以上の fetch)。キーは GitHub Actions の Secrets からだけ渡す。
 
+import { createHash } from 'node:crypto';
 import { readFile, writeFile } from 'node:fs/promises';
 import { fileURLToPath } from 'node:url';
 
@@ -274,11 +280,94 @@ export async function updateSupportFinances({ path, apiKey, now = new Date(), ne
   return true;
 }
 
+// ---- 応援ページに載せる名前 (決済ページの任意の入力欄) ----
+
+/** ページと同じ上限。決済ページの入力欄も 30 文字にしておく */
+export const SUPPORTER_NAME_MAX = 30;
+/** 入力欄のキー。ダッシュボードで作るとキーは自動で決まるので、ラベルに「名前」を含む欄も受ける */
+export const SUPPORTER_NAME_FIELD_KEY = 'supportername';
+
+/** 名前の入力欄の値。支払いが終わっていない・空なら null。制御文字やゼロ幅の文字を落とし、30 文字で切る */
+export function supporterNameOf(session) {
+  if (session.status !== 'complete' || session.payment_status === 'unpaid') return null;
+  const field = (session.custom_fields ?? []).find(
+    (item) =>
+      item?.type === 'text' &&
+      (item.key === SUPPORTER_NAME_FIELD_KEY || (item.label?.custom ?? '').includes('名前'))
+  );
+  const raw = field?.text?.value;
+  if (typeof raw !== 'string') return null;
+  const name = raw
+    .replace(/[\u0000-\u001f\u007f-\u009f\u200b-\u200f\u2028-\u202e\u2060-\u206f\ufeff]/g, '')
+    .replace(/\s+/g, ' ')
+    .trim();
+  if (!name) return null;
+  return [...name].slice(0, SUPPORTER_NAME_MAX).join('');
+}
+
+/** 確認済みの印。公開リポジトリに置くのでセッション ID そのものは書かない */
+export function reviewKeyOf(sessionId) {
+  return createHash('sha256').update(sessionId).digest('hex').slice(0, 16);
+}
+
+/**
+ * まだ確認していない名前を supporters の末尾に足す (古い決済から)。
+ * 既に載っている名前は重ねない。確認済みの印は名前を足した回にまとめて残す
+ * (= PR で名前を消してマージしても、印が残るので次の回にまた出さない)。
+ * 戻り値は足した名前。足さなければ data を変えない。
+ */
+export function proposeSupporters(data, sessions) {
+  const reviewed = new Set(data.supporterReviewed ?? []);
+  const supporters = [...(data.supporters ?? [])];
+  const names = new Set(supporters);
+  const newKeys = [];
+  const added = [];
+  for (const session of [...sessions].sort((a, b) => a.created - b.created)) {
+    const name = supporterNameOf(session);
+    if (!name) continue;
+    const key = reviewKeyOf(session.id);
+    if (reviewed.has(key)) continue;
+    reviewed.add(key);
+    newKeys.push(key);
+    if (names.has(name)) continue;
+    names.add(name);
+    added.push(name);
+  }
+  if (added.length === 0) return [];
+  data.supporters = [...supporters, ...added];
+  data.supporterReviewed = [...(data.supporterReviewed ?? []), ...newKeys];
+  return added;
+}
+
+/** 単発・毎月すべての決済リンクのセッション (期間を区切らない) */
+async function allLinkSessions(data, apiKey) {
+  const urls = [data.paymentUrl, ...(data.monthlyPayments ?? []).map((item) => item.url)].filter(Boolean);
+  const sessions = [];
+  for (const url of urls) {
+    sessions.push(...(await listAll('/checkout/sessions', [['payment_link', await findPaymentLinkId(url, apiKey)]], apiKey)));
+  }
+  return sessions;
+}
+
+/** JSON に確認待ちの名前を足す。足した名前を返す */
+export async function proposeSupporterNames({ path, apiKey, listSessions = allLinkSessions }) {
+  const data = JSON.parse(await readFile(path, 'utf8'));
+  const added = proposeSupporters(data, await listSessions(data, apiKey));
+  if (added.length) await writeFile(path, `${JSON.stringify(data, null, 2)}\n`);
+  return added;
+}
+
 if (process.argv[1] === fileURLToPath(import.meta.url)) {
   const apiKey = process.env.STRIPE_API_KEY;
   if (!apiKey) throw new Error('STRIPE_API_KEY is required');
   if (!apiKey.startsWith('rk_')) throw new Error('読み取り専用の制限付きキー (rk_...) を使う');
   const path = fileURLToPath(new URL('../support-finances.json', import.meta.url));
+  if (process.argv.includes('--propose-supporters')) {
+    const added = await proposeSupporterNames({ path, apiKey });
+    // 名前そのものはログに出さない (= 公開リポジトリの Actions のログに残さない)
+    console.log(`確認待ちに足した名前: ${added.length} 件`);
+    process.exit(0);
+  }
   try {
     const isChanged = await updateSupportFinances({ path, apiKey });
     console.log(isChanged ? 'updated' : 'unchanged');

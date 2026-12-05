@@ -14,6 +14,10 @@ import {
   netYenOf,
   netYenOfInvoice,
   PendingBalanceError,
+  proposeSupporterNames,
+  proposeSupporters,
+  reviewKeyOf,
+  supporterNameOf,
   updateSupportFinances,
 } from '../scripts/update-support.mjs';
 
@@ -219,4 +223,66 @@ test('運営費が未入力の今月に入った応援金は、前の月の不�
   assert.equal(data.months[0].supportYen, 0); // 受付開始前の月には充てない
   assert.equal(data.months[1].supportYen, 4824);
   assert.equal(data.updatedAt, '2026-12-03');
+});
+
+const named = (id, value, created, extra = {}) => ({
+  id,
+  created,
+  status: 'complete',
+  payment_status: 'paid',
+  custom_fields: value === undefined ? [] : [{ key: 'supportername', type: 'text', label: { type: 'custom', custom: '応援ページに載せるお名前（任意）' }, text: { value } }],
+  ...extra,
+});
+
+test('名前の入力欄の値を整えて読む', () => {
+  assert.equal(supporterNameOf(named('cs_1', '  ひな\u200bた  ', 1)), 'ひなた');
+  assert.equal(supporterNameOf(named('cs_1', 'あ'.repeat(40), 1)), 'あ'.repeat(30));
+  assert.equal(supporterNameOf(named('cs_1', '   ', 1)), null);
+  assert.equal(supporterNameOf(named('cs_1', null, 1)), null);
+  assert.equal(supporterNameOf(named('cs_1', undefined, 1)), null);
+});
+
+test('キーが自動で決まった欄でも、ラベルに「名前」があれば読む', () => {
+  const session = named('cs_1', 'ひなた', 1);
+  session.custom_fields[0].key = 'xyz';
+  assert.equal(supporterNameOf(session), 'ひなた');
+  session.custom_fields[0].label.custom = 'ひとこと';
+  assert.equal(supporterNameOf(session), null);
+});
+
+test('支払いが終わっていない決済の名前は読まない', () => {
+  assert.equal(supporterNameOf(named('cs_1', 'ひなた', 1, { status: 'expired' })), null);
+  assert.equal(supporterNameOf(named('cs_1', 'ひなた', 1, { payment_status: 'unpaid' })), null);
+});
+
+test('まだ確認していない名前を古い順に足し、確認済みの印を残す', () => {
+  const data = { supporters: ['手入力の人'], supporterReviewed: [reviewKeyOf('cs_old')] };
+  const added = proposeSupporters(data, [
+    named('cs_new2', 'おひさま', 3),
+    named('cs_old', '前に消した人', 1),
+    named('cs_new1', 'ひなた', 2),
+    named('cs_dup', '手入力の人', 4),
+    named('cs_none', undefined, 5),
+  ]);
+  assert.deepEqual(added, ['ひなた', 'おひさま']);
+  assert.deepEqual(data.supporters, ['手入力の人', 'ひなた', 'おひさま']);
+  assert.deepEqual(data.supporterReviewed, [reviewKeyOf('cs_old'), reviewKeyOf('cs_new1'), reviewKeyOf('cs_new2'), reviewKeyOf('cs_dup')]);
+  assert.ok(!JSON.stringify(data).includes('cs_new1'));
+});
+
+test('新しい名前が無ければ JSON を書き換えない', async () => {
+  const file = await withJson({ version: 1, supporters: [], supporterReviewed: [reviewKeyOf('cs_1')] });
+  const before = await readFile(file, 'utf8');
+  const added = await proposeSupporterNames({ path: file, apiKey: 'rk_test', listSessions: async () => [named('cs_1', 'ひなた', 1), named('cs_2', undefined, 2)] });
+  assert.deepEqual(added, []);
+  assert.equal(await readFile(file, 'utf8'), before);
+});
+
+test('確認待ちの名前を JSON に書き、ほかの値は変えない', async () => {
+  const file = await withJson({ version: 1, updatedAt: '2026-12-01', supporters: [], months: [] });
+  await proposeSupporterNames({ path: file, apiKey: 'rk_test', listSessions: async () => [named('cs_1', 'ひなた', 1)] });
+  const data = JSON.parse(await readFile(file, 'utf8'));
+  assert.deepEqual(data.supporters, ['ひなた']);
+  assert.equal(data.updatedAt, '2026-12-01');
+  assert.deepEqual(data.months, []);
 });
