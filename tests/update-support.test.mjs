@@ -13,6 +13,8 @@ import {
   monthsBetween,
   netYenOf,
   netYenOfInvoice,
+  monthlyUrlsOf,
+  oneTimeUrlsOf,
   PendingBalanceError,
   proposeSupporterNames,
   proposeSupporters,
@@ -285,4 +287,20 @@ test('確認待ちの名前を JSON に書き、ほかの値は変えない', as
   assert.deepEqual(data.supporters, ['ひなた']);
   assert.equal(data.updatedAt, '2026-12-01');
   assert.deepEqual(data.months, []);
+});
+
+test('単発のリンクは今のものと差し替える前のものを両方数える', () => {
+  assert.deepEqual(oneTimeUrlsOf({ paymentUrl: 'https://buy.stripe.com/new', retiredPaymentUrls: ['https://buy.stripe.com/old'] }), ['https://buy.stripe.com/new', 'https://buy.stripe.com/old']);
+  assert.deepEqual(oneTimeUrlsOf({ paymentUrl: null, retiredPaymentUrls: ['https://buy.stripe.com/old'] }), ['https://buy.stripe.com/old']);
+  assert.deepEqual(oneTimeUrlsOf({ paymentUrl: 'https://buy.stripe.com/a', retiredPaymentUrls: ['https://buy.stripe.com/a'] }), ['https://buy.stripe.com/a']);
+  assert.deepEqual(oneTimeUrlsOf({ paymentUrl: null }), []);
+});
+
+test('毎月のリンクは今のものと差し替える前のものを両方数える', () => {
+  assert.deepEqual(
+    monthlyUrlsOf({ monthlyPayments: [{ yen: 300, url: 'https://buy.stripe.com/m300new' }], retiredMonthlyUrls: ['https://buy.stripe.com/m300old'] }),
+    ['https://buy.stripe.com/m300new', 'https://buy.stripe.com/m300old']
+  );
+  assert.deepEqual(monthlyUrlsOf({ monthlyPayments: [] }), []);
+  assert.deepEqual(monthlyUrlsOf({}), []);
 });

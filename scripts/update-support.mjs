@@ -231,11 +231,27 @@ export function allocateSupport(months, totalYen, startMonth) {
   return allocation;
 }
 
+/**
+ * 単発の決済リンク。今のリンクと、差し替える前のリンク (retiredPaymentUrls) の両方。
+ * 前のリンクで受け取った応援金を数えなくならないよう、差し替えたら前の URL を retiredPaymentUrls に移す
+ */
+export function oneTimeUrlsOf(data) {
+  return [...new Set([data.paymentUrl, ...(data.retiredPaymentUrls ?? [])].filter(Boolean))];
+}
+
+/**
+ * 毎月の決済リンク。今のリンクと、差し替える前のリンク (retiredMonthlyUrls) の両方。
+ * 前のリンクで始まった毎月の応援は差し替えた後も請求が続くので、前の URL を retiredMonthlyUrls に移して数え続ける
+ */
+export function monthlyUrlsOf(data) {
+  return [...new Set([...(data.monthlyPayments ?? []).map((item) => item.url), ...(data.retiredMonthlyUrls ?? [])].filter(Boolean))];
+}
+
 /** JSON を更新する。変わったら true */
 export async function updateSupportFinances({ path, apiKey, now = new Date(), netYenFor }) {
   const data = JSON.parse(await readFile(path, 'utf8'));
-  const monthlyUrls = (data.monthlyPayments ?? []).map((item) => item.url);
-  if (!data.paymentUrl && monthlyUrls.length === 0) {
+  const monthlyUrls = monthlyUrlsOf(data);
+  if (oneTimeUrlsOf(data).length === 0 && monthlyUrls.length === 0) {
     console.log('決済リンクが未設定なので何もしない');
     return false;
   }
@@ -243,14 +259,18 @@ export async function updateSupportFinances({ path, apiKey, now = new Date(), ne
     netYenFor ??
     (await (async () => {
       // 単発はリンク経由の Checkout Session、毎月は請求書で数える (= 1 回目を二重に数えない)
-      const oneTimeLinkId = data.paymentUrl ? await findPaymentLinkId(data.paymentUrl, apiKey) : null;
+      // 差し替える前のリンク (retiredPaymentUrls / retiredMonthlyUrls) で受け取った分も数え続ける
+      const oneTimeLinkIds = [];
+      for (const url of oneTimeUrlsOf(data)) oneTimeLinkIds.push(await findPaymentLinkId(url, apiKey));
       const subscriptionIds = [];
       for (const url of monthlyUrls) {
         subscriptionIds.push(...(await subscriptionIdsOf(await findPaymentLinkId(url, apiKey), apiKey)));
       }
-      return async (month) =>
-        (oneTimeLinkId ? await netYenForMonth(oneTimeLinkId, month, apiKey) : 0) +
-        (await monthlyNetYenForMonth(subscriptionIds, month, apiKey));
+      return async (month) => {
+        let yen = 0;
+        for (const linkId of oneTimeLinkIds) yen += await netYenForMonth(linkId, month, apiKey);
+        return yen + (await monthlyNetYenForMonth(subscriptionIds, month, apiKey));
+      };
     })());
   const sortedMonths = data.months.map((row) => row.month).sort();
   const startMonth = data.supportStartMonth ?? sortedMonths[0];
@@ -341,7 +361,7 @@ export function proposeSupporters(data, sessions) {
 
 /** 単発・毎月すべての決済リンクのセッション (期間を区切らない) */
 async function allLinkSessions(data, apiKey) {
-  const urls = [data.paymentUrl, ...(data.monthlyPayments ?? []).map((item) => item.url)].filter(Boolean);
+  const urls = [...oneTimeUrlsOf(data), ...monthlyUrlsOf(data)];
   const sessions = [];
   for (const url of urls) {
     sessions.push(...(await listAll('/checkout/sessions', [['payment_link', await findPaymentLinkId(url, apiKey)]], apiKey)));
