@@ -18,6 +18,8 @@ import {
   netYenOfInvoice,
   monthlyUrlsOf,
   oneTimeUrlsOf,
+  closedLinksOf,
+  sessionsBefore,
   PendingBalanceError,
   proposeSupporterNames,
   proposeSupporters,
@@ -306,6 +308,22 @@ test('毎月のリンクは今のものと差し替える前のものを両方�
   );
   assert.deepEqual(monthlyUrlsOf({ monthlyPayments: [] }), []);
   assert.deepEqual(monthlyUrlsOf({}), []);
+});
+
+test('数えるのをやめたリンクは countUntil を Unix 秒にして返す', () => {
+  assert.deepEqual(
+    closedLinksOf({ closedPaymentLinks: [{ url: 'https://buy.stripe.com/x', kind: 'monthly', countUntil: '2026-12-05T16:40:00+09:00' }] }),
+    [{ url: 'https://buy.stripe.com/x', kind: 'monthly', until: Date.UTC(2026, 11, 5, 7, 40) / 1000 }]
+  );
+  assert.deepEqual(closedLinksOf({}), []);
+  assert.throws(() => closedLinksOf({ closedPaymentLinks: [{ url: 'https://buy.stripe.com/x', kind: 'oneTime', countUntil: 'いつか' }] }));
+  assert.throws(() => closedLinksOf({ closedPaymentLinks: [{ url: 'https://buy.stripe.com/x', kind: 'other', countUntil: '2026-12-05T16:40:00+09:00' }] }));
+});
+
+test('countUntil より前に作られたセッションだけ残す', () => {
+  const sessions = [{ id: 'a', created: 99 }, { id: 'b', created: 100 }, { id: 'c', created: 101 }];
+  assert.deepEqual(sessionsBefore(sessions, 100).map((item) => item.id), ['a']);
+  assert.deepEqual(sessionsBefore(sessions, Infinity).map((item) => item.id), ['a', 'b', 'c']);
 });
 
 const session = (id, extra = {}) => ({ id, status: 'complete', payment_status: 'paid', created: 1, ...extra });

@@ -19,6 +19,28 @@
     }
   ],
   "retiredMonthlyUrls": [],
+  "closedPaymentLinks": [
+    {
+      "url": "https://buy.stripe.com/dRmfZj5QE92JcIDeC95os0k",
+      "kind": "oneTime",
+      "countUntil": "2026-12-05T16:40:00+09:00"
+    },
+    {
+      "url": "https://buy.stripe.com/3cI4gB1Aofr7383gKh5os0l",
+      "kind": "monthly",
+      "countUntil": "2026-12-05T16:40:00+09:00"
+    },
+    {
+      "url": "https://buy.stripe.com/14AcN7enaa6N8snalT5os0m",
+      "kind": "monthly",
+      "countUntil": "2026-12-05T16:40:00+09:00"
+    },
+    {
+      "url": "https://buy.stripe.com/5kQ14p1AoceVeQLgKh5os0n",
+      "kind": "monthly",
+      "countUntil": "2026-12-05T16:40:00+09:00"
+    }
+  ],
   "portalUrl": "https://billing.stripe.com/p/login/00waEZ2Esen323Z79H5os00",
   "supporters": [
     "ただ",
