@@ -329,12 +329,12 @@ test('人数だけを JSON に書き、変わらなければ書かない', async
   const file = await withJson({ version: 1, updatedAt: '2026-12-01', supporters: ['ひなた'], months: [] });
   const listSessions = async () => [session('cs_1', { customer_details: { email: 'a@example.com' } }), session('cs_2', { customer_details: { email: 'b@example.com' } })];
   const now = new Date('2026-12-05T06:00:00Z');
-  assert.equal(await updateSupporterCount({ path: file, apiKey: 'rk_test', now, listSessions }), true);
+  assert.deepEqual(await updateSupporterCount({ path: file, apiKey: 'rk_test', now, listSessions }), { isChanged: true, count: 2 });
   const text = await readFile(file, 'utf8');
   const data = JSON.parse(text);
   assert.equal(data.supporterCount, 2);
   assert.equal(data.updatedAt, '2026-12-05');
   assert.deepEqual(data.supporters, ['ひなた']);
   assert.doesNotMatch(text, /example\.com/);
-  assert.equal(await updateSupporterCount({ path: file, apiKey: 'rk_test', now, listSessions }), false);
+  assert.deepEqual(await updateSupporterCount({ path: file, apiKey: 'rk_test', now, listSessions }), { isChanged: false, count: 2 });
 });

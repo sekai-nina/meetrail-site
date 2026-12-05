@@ -396,16 +396,19 @@ export function countSupporters(sessions) {
   return identities.size;
 }
 
-/** JSON の supporterCount を書き換える。変わったら true (人数だけ書き、メールアドレス等は書かない) */
+/**
+ * JSON の supporterCount を書き換える。戻り値は { isChanged, count } (人数だけ書き、メールアドレス等は書かない)。
+ * ここでは console に書かない (= node --test の子プロセスで日本語のログが報告の通信に混ざり、
+ * 「Unable to deserialize cloned data」でテストがときどき落ちた、2026-12-05)。ログは呼び出し側で出す
+ */
 export async function updateSupporterCount({ path, apiKey, now = new Date(), listSessions = allLinkSessions }) {
   const data = JSON.parse(await readFile(path, 'utf8'));
   const count = countSupporters(await listSessions(data, apiKey));
-  console.log(`応援してくださった人数: ${data.supporterCount ?? '(未設定)'} → ${count}`);
-  if (data.supporterCount === count) return false;
+  if (data.supporterCount === count) return { isChanged: false, count };
   data.supporterCount = count;
   data.updatedAt = jstDate(now);
   await writeFile(path, `${JSON.stringify(data, null, 2)}\n`);
-  return true;
+  return { isChanged: true, count };
 }
 
 /** JSON に確認待ちの名前を足す。足した名前を返す */
@@ -436,6 +439,6 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
     console.log(`pending: ${error.message}`);
   }
   // 応援金の後に読み直して書く (= 応援金の書き込みを消さない)。保留中の決済があっても人数は数える
-  const isCountChanged = await updateSupporterCount({ path, apiKey });
-  console.log(isCountChanged ? 'supporter count updated' : 'supporter count unchanged');
+  const { isChanged: isCountChanged, count } = await updateSupporterCount({ path, apiKey });
+  console.log(`supporter count ${isCountChanged ? 'updated' : 'unchanged'}: ${count}`);
 }
