@@ -84,14 +84,19 @@
     .filter((name) => typeof name === 'string')
     .map((name) => name.trim())
     .filter((name) => name.length > 0 && [...name].length <= SUPPORTER_NAME_MAX);
-  if (supporterNames.length) {
-    for (const name of supporterNames) {
-      const li = document.createElement('li');
-      li.textContent = name;
-      byId('supporters-list').append(li);
-    }
-    byId('supporters').hidden = false;
+  // 応援してくださった人数 (名前を載せていない方も含む)。自動更新が Stripe から数える。1 以上の整数のときだけ出す
+  const supporterCount = data.supporterCount;
+  const hasSupporterCount = Number.isInteger(supporterCount) && supporterCount > 0;
+  if (hasSupporterCount) {
+    byId('supporters-count').textContent = `これまでに ${supporterCount.toLocaleString('ja-JP')} 人の方に応援していただきました（お名前を載せていない方も含みます）。`;
+    byId('supporters-count').hidden = false;
   }
+  for (const name of supporterNames) {
+    const li = document.createElement('li');
+    li.textContent = name;
+    byId('supporters-list').append(li);
+  }
+  if (supporterNames.length || hasSupporterCount) byId('supporters').hidden = false;
   if (!data.months.length) { byId('finance-status').textContent = '収支の公開は準備中です。'; return; }
   const seen = new Set();
   const total = { supportYen: 0, actualExpenseYen: 0, estimatedExpenseYen: 0 };

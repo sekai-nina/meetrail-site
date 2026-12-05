@@ -61,8 +61,10 @@
         <p class="support-monthly__portal"><a id="support-portal">毎月の応援の確認・解約</a></p>
       </div>
       <!-- 応援してくださった方のうち、掲載してよいと答えた方の名前。support-finances.json の supporters から出す。空なら出さない。応援のボタンのすぐ下、収支より上に置く (= 一番下に置かない) -->
+      <!-- 人数は supporterCount (名前を載せていない方も含む、自動更新が Stripe から数える)。名前も人数も無ければ欄ごと出さない -->
       <section id="supporters" hidden>
         <h2>応援してくださった方</h2>
+        <p id="supporters-count" hidden></p>
         <p class="supporters__note">掲載してよいとお知らせくださった方のお名前です（敬称略）。決済ページで「応援ページに載せるお名前」を入れていただくと、確認のうえここに載せます。掲載をやめたいときは <a href="support.html">お問い合わせ</a> からご連絡ください。</p>
         <ul id="supporters-list" class="supporters"></ul>
       </section>
