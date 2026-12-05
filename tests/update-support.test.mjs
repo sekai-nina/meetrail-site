@@ -10,6 +10,9 @@ import {
   jstDate,
   jstMonthRange,
   allocateSupport,
+  countSupporters,
+  supporterIdentityOf,
+  updateSupporterCount,
   monthsBetween,
   netYenOf,
   netYenOfInvoice,
@@ -303,4 +306,35 @@ test('毎月のリンクは今のものと差し替える前のものを両方�
   );
   assert.deepEqual(monthlyUrlsOf({ monthlyPayments: [] }), []);
   assert.deepEqual(monthlyUrlsOf({}), []);
+});
+
+const session = (id, extra = {}) => ({ id, status: 'complete', payment_status: 'paid', created: 1, ...extra });
+
+test('同じメールアドレスの複数回・毎月の応援は 1 人に数え、未払いは数えない', () => {
+  const sessions = [
+    session('cs_1', { customer_details: { email: 'Hinata@Example.com' } }),
+    session('cs_2', { customer_details: { email: ' hinata@example.com ' }, mode: 'subscription' }),
+    session('cs_3', { customer_details: { email: 'ohisama@example.com' } }),
+    session('cs_4', { customer_details: { email: 'unpaid@example.com' }, payment_status: 'unpaid' }),
+    session('cs_5', { status: 'open', customer_details: { email: 'open@example.com' } }),
+    session('cs_6', { customer: 'cus_1' }),
+    session('cs_7', { customer: { id: 'cus_1' } }),
+    session('cs_8'),
+  ];
+  assert.equal(countSupporters(sessions), 4);
+  assert.equal(supporterIdentityOf(sessions[3]), null);
+});
+
+test('人数だけを JSON に書き、変わらなければ書かない', async () => {
+  const file = await withJson({ version: 1, updatedAt: '2026-12-01', supporters: ['ひなた'], months: [] });
+  const listSessions = async () => [session('cs_1', { customer_details: { email: 'a@example.com' } }), session('cs_2', { customer_details: { email: 'b@example.com' } })];
+  const now = new Date('2026-12-05T06:00:00Z');
+  assert.equal(await updateSupporterCount({ path: file, apiKey: 'rk_test', now, listSessions }), true);
+  const text = await readFile(file, 'utf8');
+  const data = JSON.parse(text);
+  assert.equal(data.supporterCount, 2);
+  assert.equal(data.updatedAt, '2026-12-05');
+  assert.deepEqual(data.supporters, ['ひなた']);
+  assert.doesNotMatch(text, /example\.com/);
+  assert.equal(await updateSupporterCount({ path: file, apiKey: 'rk_test', now, listSessions }), false);
 });

@@ -215,3 +215,18 @@ test('名前が無ければ応援してくださった方の欄を出さない',
     assert.equal(els['supporters'], undefined); // 触っていない = HTML の hidden のまま
   }
 });
+
+test('応援してくださった人数を出す (名前が無くても欄を出す)', async () => {
+  const els = await render({ version: 1, updatedAt: null, paymentUrl: null, supporterCount: 1234, months: [] });
+  assert.equal(els['supporters'].hidden, false);
+  assert.equal(els['supporters-count'].hidden, false);
+  assert.equal(els['supporters-count'].textContent, 'これまでに 1,234 人の方に応援していただきました（お名前を載せていない方も含みます）。');
+});
+
+test('人数が 0 や不正なら人数を出さない', async () => {
+  for (const supporterCount of [undefined, 0, -1, 1.5, '3']) {
+    const els = await render({ version: 1, updatedAt: null, paymentUrl: null, supporterCount, months: [] });
+    assert.equal(els['supporters-count'], undefined);
+    assert.equal(els['supporters'], undefined);
+  }
+});

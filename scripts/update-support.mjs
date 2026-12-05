@@ -11,6 +11,7 @@
 // 決済ページの任意の入力欄に入った名前のうち、まだ確認していないものを supporters に足し、
 // 確認済みの印 (セッション ID のハッシュ) を supporterReviewed に足す。
 // ワークフローはこれを main ではなく確認待ちのブランチに書き、PR をマージしたら載る (= 確認してから載せる)。
+// 応援金と同じ実行で、応援してくださった人数 (名前を載せていない方も含む) を supporterCount に書く。
 // 依存なし (Node 20 以上の fetch)。キーは GitHub Actions の Secrets からだけ渡す。
 
 import { createHash } from 'node:crypto';
@@ -369,6 +370,44 @@ async function allLinkSessions(data, apiKey) {
   return sessions;
 }
 
+// ---- 応援してくださった人数 (名前を載せていない方も含む) ----
+
+/**
+ * 1 人として数えるための鍵。支払いが終わっていなければ null。
+ * 同じ人の複数回の単発・毎月の応援は 1 人に数える: 決済ページで必ず入るメールアドレス (小文字にそろえる)、
+ * 無ければ Stripe の顧客 ID、それも無ければその決済 1 件。鍵はメモリの中だけで使い、どこにも書かない
+ */
+export function supporterIdentityOf(session) {
+  if (session.status !== 'complete' || session.payment_status === 'unpaid') return null;
+  const email = session.customer_details?.email;
+  if (typeof email === 'string' && email.trim()) return `email:${email.trim().toLowerCase()}`;
+  const customer = typeof session.customer === 'string' ? session.customer : session.customer?.id;
+  if (customer) return `customer:${customer}`;
+  return `session:${session.id}`;
+}
+
+/** 決済リンクのセッションから、応援してくださった人数を数える */
+export function countSupporters(sessions) {
+  const identities = new Set();
+  for (const session of sessions) {
+    const identity = supporterIdentityOf(session);
+    if (identity) identities.add(identity);
+  }
+  return identities.size;
+}
+
+/** JSON の supporterCount を書き換える。変わったら true (人数だけ書き、メールアドレス等は書かない) */
+export async function updateSupporterCount({ path, apiKey, now = new Date(), listSessions = allLinkSessions }) {
+  const data = JSON.parse(await readFile(path, 'utf8'));
+  const count = countSupporters(await listSessions(data, apiKey));
+  console.log(`応援してくださった人数: ${data.supporterCount ?? '(未設定)'} → ${count}`);
+  if (data.supporterCount === count) return false;
+  data.supporterCount = count;
+  data.updatedAt = jstDate(now);
+  await writeFile(path, `${JSON.stringify(data, null, 2)}\n`);
+  return true;
+}
+
 /** JSON に確認待ちの名前を足す。足した名前を返す */
 export async function proposeSupporterNames({ path, apiKey, listSessions = allLinkSessions }) {
   const data = JSON.parse(await readFile(path, 'utf8'));
@@ -396,4 +435,7 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
     if (!(error instanceof PendingBalanceError)) throw error;
     console.log(`pending: ${error.message}`);
   }
+  // 応援金の後に読み直して書く (= 応援金の書き込みを消さない)。保留中の決済があっても人数は数える
+  const isCountChanged = await updateSupporterCount({ path, apiKey });
+  console.log(isCountChanged ? 'supporter count updated' : 'supporter count unchanged');
 }
