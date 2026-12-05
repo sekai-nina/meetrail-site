@@ -118,8 +118,10 @@ export async function expandSession(session, apiKey, get = stripeGet) {
   };
 }
 
-async function netYenForMonth(paymentLinkId, month, apiKey) {
-  const { start, end } = jstMonthRange(month);
+async function netYenForMonth(paymentLinkId, month, apiKey, until = Infinity) {
+  const { start } = jstMonthRange(month);
+  const end = Math.min(jstMonthRange(month).end, until);
+  if (end <= start) return 0;
   const sessions = await listAll(
     '/checkout/sessions',
     [
@@ -170,9 +172,9 @@ export async function expandInvoice(invoice, apiKey, get = stripeGet) {
 }
 
 /** 毎月の応援の決済リンクから始まったサブスクリプションの ID */
-async function subscriptionIdsOf(paymentLinkId, apiKey) {
+async function subscriptionIdsOf(paymentLinkId, apiKey, until = Infinity) {
   const sessions = await listAll('/checkout/sessions', [['payment_link', paymentLinkId]], apiKey);
-  return sessions
+  return sessionsBefore(sessions, until)
     .filter((session) => session.status === 'complete' && session.subscription)
     .map((session) => (typeof session.subscription === 'string' ? session.subscription : session.subscription.id));
 }
@@ -248,11 +250,31 @@ export function monthlyUrlsOf(data) {
   return [...new Set([...(data.monthlyPayments ?? []).map((item) => item.url), ...(data.retiredMonthlyUrls ?? [])].filter(Boolean))];
 }
 
+/**
+ * 数えるのを途中でやめた決済リンク (closedPaymentLinks)。ページには出さない。
+ * countUntil より前に始まった決済 (= 毎月の応援はその後の請求も) だけを数える。
+ * 戻り値は { url, kind: 'oneTime' | 'monthly', until (Unix 秒) } の配列
+ */
+export function closedLinksOf(data) {
+  return (data.closedPaymentLinks ?? []).map((link) => {
+    const until = Date.parse(link.countUntil) / 1000;
+    if (!link.url || !Number.isFinite(until)) throw new Error(`closedPaymentLinks の url か countUntil が不正: ${link.url}`);
+    if (link.kind !== 'oneTime' && link.kind !== 'monthly') throw new Error(`closedPaymentLinks の kind が不正: ${link.url}`);
+    return { url: link.url, kind: link.kind, until };
+  });
+}
+
+/** until (Unix 秒) より前に作られたセッションだけ */
+export function sessionsBefore(sessions, until) {
+  return sessions.filter((session) => session.created < until);
+}
+
 /** JSON を更新する。変わったら true */
 export async function updateSupportFinances({ path, apiKey, now = new Date(), netYenFor }) {
   const data = JSON.parse(await readFile(path, 'utf8'));
   const monthlyUrls = monthlyUrlsOf(data);
-  if (oneTimeUrlsOf(data).length === 0 && monthlyUrls.length === 0) {
+  const closedLinks = closedLinksOf(data);
+  if (oneTimeUrlsOf(data).length === 0 && monthlyUrls.length === 0 && closedLinks.length === 0) {
     console.log('決済リンクが未設定なので何もしない');
     return false;
   }
@@ -261,15 +283,21 @@ export async function updateSupportFinances({ path, apiKey, now = new Date(), ne
     (await (async () => {
       // 単発はリンク経由の Checkout Session、毎月は請求書で数える (= 1 回目を二重に数えない)
       // 差し替える前のリンク (retiredPaymentUrls / retiredMonthlyUrls) で受け取った分も数え続ける
-      const oneTimeLinkIds = [];
-      for (const url of oneTimeUrlsOf(data)) oneTimeLinkIds.push(await findPaymentLinkId(url, apiKey));
+      // 数えるのをやめたリンク (closedPaymentLinks) は countUntil より前に始まった分だけ
+      const oneTimeLinks = [];
+      for (const url of oneTimeUrlsOf(data)) oneTimeLinks.push({ id: await findPaymentLinkId(url, apiKey), until: Infinity });
       const subscriptionIds = [];
       for (const url of monthlyUrls) {
         subscriptionIds.push(...(await subscriptionIdsOf(await findPaymentLinkId(url, apiKey), apiKey)));
       }
+      for (const link of closedLinks) {
+        const id = await findPaymentLinkId(link.url, apiKey);
+        if (link.kind === 'oneTime') oneTimeLinks.push({ id, until: link.until });
+        else subscriptionIds.push(...(await subscriptionIdsOf(id, apiKey, link.until)));
+      }
       return async (month) => {
         let yen = 0;
-        for (const linkId of oneTimeLinkIds) yen += await netYenForMonth(linkId, month, apiKey);
+        for (const link of oneTimeLinks) yen += await netYenForMonth(link.id, month, apiKey, link.until);
         return yen + (await monthlyNetYenForMonth(subscriptionIds, month, apiKey));
       };
     })());
@@ -360,12 +388,16 @@ export function proposeSupporters(data, sessions) {
   return added;
 }
 
-/** 単発・毎月すべての決済リンクのセッション (期間を区切らない) */
+/** 単発・毎月すべての決済リンクのセッション (期間は区切らない。数えるのをやめたリンクは countUntil まで) */
 async function allLinkSessions(data, apiKey) {
   const urls = [...oneTimeUrlsOf(data), ...monthlyUrlsOf(data)];
   const sessions = [];
   for (const url of urls) {
     sessions.push(...(await listAll('/checkout/sessions', [['payment_link', await findPaymentLinkId(url, apiKey)]], apiKey)));
+  }
+  for (const link of closedLinksOf(data)) {
+    const linkSessions = await listAll('/checkout/sessions', [['payment_link', await findPaymentLinkId(link.url, apiKey)]], apiKey);
+    sessions.push(...sessionsBefore(linkSessions, link.until));
   }
   return sessions;
 }
