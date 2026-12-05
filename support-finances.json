@@ -1,21 +1,29 @@
 {
   "version": 1,
   "updatedAt": "2026-12-05",
-  "paymentUrl": "https://buy.stripe.com/5kQ9AV4MA2ElfUPgKh5os0g",
+  "paymentUrl": "https://buy.stripe.com/dRmfZj5QE92JcIDeC95os0k",
+  "retiredPaymentUrls": [
+    "https://buy.stripe.com/5kQ9AV4MA2ElfUPgKh5os0g"
+  ],
   "supportStartMonth": "2026-11",
   "monthlyPayments": [
     {
       "yen": 300,
-      "url": "https://buy.stripe.com/28EdRb7YM92J7oj0Lj5os0h"
+      "url": "https://buy.stripe.com/3cI4gB1Aofr7383gKh5os0l"
     },
     {
       "yen": 500,
-      "url": "https://buy.stripe.com/7sY28tfreen38sn51z5os0i"
+      "url": "https://buy.stripe.com/14AcN7enaa6N8snalT5os0m"
     },
     {
       "yen": 1000,
-      "url": "https://buy.stripe.com/00wcN7baY0wd6kf51z5os0j"
+      "url": "https://buy.stripe.com/5kQ14p1AoceVeQLgKh5os0n"
     }
+  ],
+  "retiredMonthlyUrls": [
+    "https://buy.stripe.com/28EdRb7YM92J7oj0Lj5os0h",
+    "https://buy.stripe.com/7sY28tfreen38sn51z5os0i",
+    "https://buy.stripe.com/00wcN7baY0wd6kf51z5os0j"
   ],
   "portalUrl": "https://billing.stripe.com/p/login/00waEZ2Esen323Z79H5os00",
   "supporters": [
