@@ -162,7 +162,7 @@
     },
     {
       "month": "2026-11",
-      "supportYen": 26922,
+      "supportYen": 28410,
       "actualExpenseYen": 14755,
       "estimatedExpenseYen": 0,
       "items": [
@@ -189,7 +189,7 @@
       ]
     }
   ],
-  "supporterCount": 47,
+  "supporterCount": 50,
   "supporterReviewed": [
     "f639395f80d214fd",
     "a1d0b46bdeba92e9",
