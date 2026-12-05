@@ -95,6 +95,8 @@ python3 -m http.server 8000
 - `version`: 形式の版。現在は `1`。
 - `updatedAt`: 最終更新日（`YYYY-MM-DD`）、未公開なら `null`。
 - `paymentUrl`: 承認済みの Stripe Payment Links（`https://buy.stripe.com/…` / `https://donate.stripe.com/…`）。未設定なら `null`。
+- `supporters`: 応援してくださった方のうち、掲載してよいと答えた方の名前 (文字列の配列。手入力と、確認待ちの PR のマージで増える)。本人が掲載用に指定した表示名だけを入れ、メールアドレスや決済の情報は入れない。並べた順に「応援してくださった方」の欄に出す。空なら欄ごと出さない。前後の空白は落とし、空や 31 文字以上の名前は飛ばす。掲載をやめてほしいと言われたら消す。
+- `supporterReviewed`: 決済ページで入力された名前のうち、確認待ちの PR に出したものの印 (Checkout Session ID の SHA-256 の先頭 16 文字)。自動更新が書く。手で消さない (消すとその名前がまた確認待ちに出る)。
 - `months`: 月ごとの `month`（`YYYY-MM`）、`supportYen`（その月の運営費に充てた応援金。受け取った月とは限らない）、`actualExpenseYen`（実費）、`estimatedExpenseYen`（利用割合から算出した共通費などの概算）。同月は一度だけ登録する。
 
 例（説明用。公開ファイルには実際の確認済みの金額だけを入れる）:
@@ -110,7 +112,8 @@ python3 -m http.server 8000
 - 応援の受付開始月 (`supportStartMonth`) から今月までに受け取った手取りを合計し、受け取った月ではなく、まだまかなえていない古い月の運営費 (実費 + 概算) から順に `supportYen` へ充てる。最後の月まで埋まった余りは最後の月に足す (合計の行は受け取った総額と一致する)
 - 書き換えるのは JSON に載っている月だけ。運営費が未入力の月は足さない (その月に入った応援金は、前の月の不足分に充てる。運営費を入れた後の実行で余りが回る)
 - Secrets `STRIPE_SUPPORT_READ_KEY` に Stripe の**読み取り専用の制限付きキー** (`rk_...`) を入れる。権限は Checkout Sessions / Payment Links / PaymentIntents / Charges / Balance transactions の読み取りのみ
+- 同じ実行で、決済リンクの任意の入力欄 (キー `supportername`、またはラベルに「名前」を含むテキスト欄) に入った名前を集め、まだ確認していないものを確認待ちの PR (ブランチ `supporters-review`) に足す。main には直接書かない。PR をマージしたら載り、載せない名前は PR 上で `supporters` から消してからマージする。名前は Actions のログに出さない。PR を作るには、リポジトリの Settings → Actions → General の「Allow GitHub Actions to create and approve pull requests」が要る
 - 手で回すときは Actions の「応援金の自動更新」→ Run workflow。ローカルでは回さない (キーを手元に置かない)
 - 60 日間リポジトリに動きが無いと GitHub が定時実行を止める。止まったら Actions 画面から有効にし直す
 
-実費と概算を混同しない。支援者や開発者の個人情報は記入しない。決済手数料・返金や費用の対象範囲は公開前に決め、集計を揃える。Stripe の受取主体・受付可否を確認できるまではリンクを設定しない。
+実費と概算を混同しない。支援者や開発者の個人情報は記入しない (`supporters` の、本人が掲載に同意した表示名だけは例外)。決済手数料・返金や費用の対象範囲は公開前に決め、集計を揃える。Stripe の受取主体・受付可否を確認できるまではリンクを設定しない。

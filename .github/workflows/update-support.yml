@@ -2,6 +2,8 @@
 # Stripe の決済リンク経由の応援金 (手数料を引いた手取り) を 30 分ごとに support-finances.json に反映する。
 # GitHub の定時実行は混むと遅れたり飛ばされたりするので、30 分おきに動く保証はない (変わらない回は何もコミットしない)。
 # 公開リポジトリなので、Stripe のキーを使うのは定時実行と手動実行だけ (= PR では動かさない)。
+# あわせて、決済ページで入力された「応援ページに載せる名前」を確認待ちの PR (ブランチ supporters-review) に足す。
+# main には直接書かない。PR をマージしたら載る (= 確認してから載せる)。
 name: 応援金の自動更新
 
 on:
@@ -12,6 +14,7 @@ on:
 permissions:
   contents: write
   pages: write
+  pull-requests: write
 
 concurrency:
   group: update-support
@@ -47,3 +50,36 @@ jobs:
           git push
           # GITHUB_TOKEN の push では Pages が再配信されない場合があるので明示的に頼む
           gh api -X POST "repos/${GITHUB_REPOSITORY}/pages/builds" > /dev/null
+      - name: 名前を確認待ちの PR に足す
+        env:
+          STRIPE_API_KEY: ${{ secrets.STRIPE_SUPPORT_READ_KEY }}
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          BRANCH=supporters-review
+          git fetch origin main
+          # 開いている確認待ちの PR があればそこに足す (= PR 上で消した名前を戻さない)。無ければ main から作り直す
+          PR=$(gh pr list --head "$BRANCH" --state open --json number --jq '.[0].number // empty')
+          if [ -n "$PR" ]; then
+            git fetch origin "$BRANCH"
+            git checkout -B "$BRANCH" FETCH_HEAD
+          else
+            git checkout -B "$BRANCH" origin/main
+          fi
+          node scripts/update-support.mjs --propose-supporters
+          if git diff --quiet -- support-finances.json; then
+            echo "新しい名前なし"
+            exit 0
+          fi
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add support-finances.json
+          git commit -m ':icecream: 応援してくださった方の名前を確認待ちに足す'
+          if [ -n "$PR" ]; then
+            git push origin "$BRANCH"
+          else
+            # 前の確認待ち (マージ済み・閉じた PR) のブランチは bot のものなので上書きしてよい
+            git push --force origin "$BRANCH"
+            gh pr create --base main --head "$BRANCH" \
+              --title ':icecream: 応援してくださった方の名前の確認待ち' \
+              --body-file .github/supporters-review.md
+          fi
