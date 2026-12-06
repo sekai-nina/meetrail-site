@@ -101,7 +101,7 @@ python3 -m http.server 8000
 - `retiredPaymentUrls`: 差し替える前の単発の決済リンク (任意)。ページには出さず、自動更新がそのリンクで受け取った応援金と名前を数え続けるためだけに使う。単発のリンクを新しくしたら、前の URL をここへ移す (消すと前のリンクで受け取った分が応援金から抜ける)。
 - `retiredMonthlyUrls`: 差し替える前の毎月の決済リンク (任意)。`retiredPaymentUrls` と同じく、ページには出さず自動更新が数えるためだけに使う。前のリンクで始まった毎月の応援は差し替えた後も請求が続くので、`monthlyPayments` の URL を新しくしたら前の URL をここへ移す。
 - `closedPaymentLinks`: 数えるのを途中でやめた決済リンク (任意)。`{ "url", "kind": "oneTime" | "monthly", "countUntil": ISO 8601 の日時 }` の配列。ページには出さず、自動更新は `countUntil` より前に始まった決済だけを応援金と人数に数える (毎月の応援はその後の請求も数える)。世界新奈の応援用のリンクを誤ってボタンにつないでいた間 (2026-12-05) の分を数え続けるために使っている。
-- `months`: 月ごとの `month`（`YYYY-MM`）、`supportYen`（その月の運営費に充てた応援金。受け取った月とは限らない）、`actualExpenseYen`（実費）、`estimatedExpenseYen`（利用割合から算出した共通費などの概算）。同月は一度だけ登録する。
+- `months`: 月ごとの `month`（`YYYY-MM`）、`inProgress`（任意、`true` なら「集計中」として途中経過の表示にする）、`supportYen`（その月の運営費に充てた応援金。受け取った月とは限らない）、`actualExpenseYen`（実費）、`estimatedExpenseYen`（利用割合から算出した共通費などの概算）。同月は一度だけ登録する。
 
 例（説明用。公開ファイルには実際の確認済みの金額だけを入れる）:
 

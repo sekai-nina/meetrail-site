@@ -230,3 +230,35 @@ test('人数が 0 や不正なら人数を出さない', async () => {
     assert.equal(els['supporters'], undefined);
   }
 });
+
+test('集計中の月は途中経過として表示し、余りは翌月確定扱いしない', async () => {
+  const els = await render({ version: 1, updatedAt: '2026-12-07', paymentUrl: null, supportStartMonth: '2026-11', months: [
+    { month: '2026-11', supportYen: 14755, actualExpenseYen: 14755, estimatedExpenseYen: 0 },
+    { month: '2026-12', inProgress: true, supportYen: 19992, actualExpenseYen: 7281, estimatedExpenseYen: 0, items: [{ label: 'Supabase', yen: 7281 }] },
+  ] });
+  assert.equal(els['coverage-label'].textContent, '2026年12月（集計中）の運営費のうち、応援でまかなえた割合');
+  assert.equal(els['coverage-remaining'].textContent, '現時点の運営費は応援でまかなえています。残りの 12,711円 は今月の追加請求や2027年1月以降の運営費に充てます。');
+  const rows = els['finance-rows'].children.map((r) => r.children.map((c) => c.textContent));
+  assert.deepEqual(rows[0], ['残り（追加請求・翌月分）', '—', '12,711円', '—']);
+  assert.deepEqual(rows[1], ['2026年12月（集計中）', '7,281円', '7,281円', '100.0%']);
+  assert.match(els['finance-details'].children[0].children[0].textContent, /2026年12月（集計中）の内訳（運営費 7,281円）/);
+});
+
+test('集計中の月で不足しているとき・ちょうどのときは追加請求の可能性を示す', async () => {
+  const under = await render({ version: 1, updatedAt: null, paymentUrl: null, months: [
+    { month: '2026-12', inProgress: true, supportYen: 1000, actualExpenseYen: 3000, estimatedExpenseYen: 0 },
+  ] });
+  assert.equal(under['coverage-remaining'].textContent, 'あと 2,000円 で現時点の運営費に届きます。今月の請求が追加されることがあります。');
+  const exact = await render({ version: 1, updatedAt: null, paymentUrl: null, months: [
+    { month: '2026-12', inProgress: true, supportYen: 3000, actualExpenseYen: 3000, estimatedExpenseYen: 0 },
+  ] });
+  assert.equal(exact['coverage-remaining'].textContent, '現時点の運営費は応援でまかなえています。今月の請求が追加されることがあります。');
+});
+
+test('inProgress が真偽値以外なら収支をエラーにする', async () => {
+  const els = await render({ version: 1, updatedAt: null, paymentUrl: 'https://buy.stripe.com/example', months: [
+    { month: '2026-12', inProgress: 'yes', supportYen: 0, actualExpenseYen: 1000, estimatedExpenseYen: 0 },
+  ] });
+  assert.match(els['finance-status'].textContent, /表示できません/);
+  assert.equal(els['support-payment-wrap'].hidden, false);
+});

@@ -209,6 +209,7 @@
     },
     {
       "month": "2026-12",
+      "inProgress": true,
       "supportYen": 19992,
       "actualExpenseYen": 7281,
       "estimatedExpenseYen": 0,
