@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "updatedAt": "2026-12-06",
+  "updatedAt": "2026-12-07",
   "paymentUrl": "https://buy.stripe.com/5kQ9AV4MA2ElfUPgKh5os0g",
   "retiredPaymentUrls": [],
   "supportStartMonth": "2026-11",
@@ -181,7 +181,7 @@
     },
     {
       "month": "2026-11",
-      "supportYen": 34747,
+      "supportYen": 14755,
       "actualExpenseYen": 14755,
       "estimatedExpenseYen": 0,
       "items": [
@@ -204,6 +204,24 @@
           "label": "GitHub Actions",
           "detail": "自動テスト 10 月分 $3.95",
           "yen": 649
+        }
+      ]
+    },
+    {
+      "month": "2026-12",
+      "supportYen": 19992,
+      "actualExpenseYen": 7281,
+      "estimatedExpenseYen": 0,
+      "items": [
+        {
+          "label": "Supabase",
+          "detail": "データベース・Pro プランと検証環境等・税（請求全体の 64.4%）",
+          "yen": 6422
+        },
+        {
+          "label": "Blacksmith",
+          "detail": "自動テスト 11/26〜30 分 $5.14（仮換算）",
+          "yen": 859
         }
       ]
     }
