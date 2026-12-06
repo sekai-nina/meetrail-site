@@ -2,6 +2,7 @@
   const byId = (id) => document.getElementById(id);
   const money = (n) => `${n.toLocaleString('ja-JP')}円`;
   const yearMonth = (m) => { const [y, mo] = m.split('-'); return `${y}年${Number(mo)}月`; };
+  const monthLabel = (row) => `${yearMonth(row.month)}${row.inProgress ? '（集計中）' : ''}`;
   const date = (d) => { const [y, mo, da] = d.split('-'); return `${y}年${Number(mo)}月${Number(da)}日`; };
   const isYen = (n) => Number.isSafeInteger(n) && n >= 0;
   const KEYS = ['supportYen', 'actualExpenseYen', 'estimatedExpenseYen'];
@@ -23,10 +24,14 @@
   };
   // 運営費が 0 円の月は「まかなえた」と言わない (= 応援 0 円でも達成に読める)
   const pct = (n) => `${n.toFixed(1)}%`;
-  const coverageMessage = ({ percent, remainingYen }, label) => {
-    if (percent === null) return `${label}の運営費はありません。`;
-    if (remainingYen > 0) return `あと ${money(remainingYen)} で${label}の運営費に届きます。`;
-    return `${label}の運営費は応援でまかなえています。`;
+  const coverageMessage = ({ percent, remainingYen }, label, isInProgress = false) => {
+    if (percent === null) return isInProgress ? `${label}の運営費はまだありません。` : `${label}の運営費はありません。`;
+    if (remainingYen > 0) {
+      return isInProgress
+        ? `あと ${money(remainingYen)} で現時点の運営費に届きます。今月の請求が追加されることがあります。`
+        : `あと ${money(remainingYen)} で${label}の運営費に届きます。`;
+    }
+    return isInProgress ? '現時点の運営費は応援でまかなえています。' : `${label}の運営費は応援でまかなえています。`;
   };
   const setBar = (bar, fill, barPercent) => {
     fill.style.width = `${barPercent}%`;
@@ -102,6 +107,7 @@
   const total = { supportYen: 0, actualExpenseYen: 0, estimatedExpenseYen: 0 };
   const isValid = data.months.every((row) => {
     if (!row || typeof row.month !== 'string' || !/^\d{4}-(0[1-9]|1[0-2])$/.test(row.month) || seen.has(row.month) || !KEYS.every((key) => isYen(row[key]))) return false;
+    if (row.inProgress !== undefined && typeof row.inProgress !== 'boolean') return false;
     if (!hasValidItems(row.items, row.actualExpenseYen)) return false;
     seen.add(row.month);
     for (const key of KEYS) total[key] += row[key];
@@ -121,12 +127,21 @@
   // 最新の月は、運営費のうち応援でまかなえた割合を大きく出す
   const latest = sorted[0];
   const latestCoverage = coverageOf(latest);
-  const latestLabel = yearMonth(latest.month);
+  const latestInProgress = Boolean(latest.inProgress);
+  const latestLabel = monthLabel(latest);
   byId('coverage-label').textContent = `${latestLabel}の運営費のうち、応援でまかなえた割合`;
   byId('coverage-percent').textContent = latestCoverage.percent === null ? '' : pct(latestCoverage.percent);
   setBar(byId('coverage-bar'), byId('coverage-fill'), latestCoverage.barPercent);
   byId('coverage-amounts').textContent = `応援金 ${money(latest.supportYen)} ／ 運営費 ${money(latestCoverage.expenseYen)}`;
-  byId('coverage-remaining').textContent = coverageMessage(latestCoverage, latestLabel) + (carryYen > 0 ? `余った ${money(carryYen)} は${yearMonth(carryMonth)}に繰り越します。` : '');
+  let carryNote = '';
+  if (carryYen > 0) {
+    carryNote = latestInProgress
+      ? `残りの ${money(carryYen)} は今月の追加請求や${yearMonth(carryMonth)}以降の運営費に充てます。`
+      : `余った ${money(carryYen)} は${yearMonth(carryMonth)}に繰り越します。`;
+  } else if (latestInProgress && latestCoverage.percent !== null && latestCoverage.remainingYen === 0) {
+    carryNote = '今月の請求が追加されることがあります。';
+  }
+  byId('coverage-remaining').textContent = coverageMessage(latestCoverage, latestLabel, latestInProgress) + carryNote;
   byId('coverage').hidden = false;
   // 月ごとの表
   const cell = (tag, text, className) => {
@@ -144,13 +159,14 @@
   };
   if (carryYen > 0) {
     const tr = document.createElement('tr');
-    tr.append(cell('th', `${yearMonth(carryMonth)}（繰越）`), cell('td', '—', 'num'), cell('td', money(carryYen), 'num'), cell('td', '—', 'num'));
+    const carryLabel = latestInProgress ? '残り（追加請求・翌月分）' : `${yearMonth(carryMonth)}（繰越）`;
+    tr.append(cell('th', carryLabel), cell('td', '—', 'num'), cell('td', money(carryYen), 'num'), cell('td', '—', 'num'));
     byId('finance-rows').append(tr);
   }
   for (const row of sorted) {
     const tr = document.createElement('tr');
     tr.append(
-      cell('th', yearMonth(row.month)),
+      cell('th', monthLabel(row)),
       cell('td', money(coverageOf(row).expenseYen), 'num'),
       cell('td', money(row.supportYen), 'num'),
       cell('td', percentText(row), 'num')
@@ -188,7 +204,7 @@
     const details = document.createElement('details');
     details.className = 'finance-detail';
     const summary = document.createElement('summary');
-    summary.textContent = `${yearMonth(row.month)}の内訳（運営費 ${money(coverageOf(row).expenseYen)}）`;
+    summary.textContent = `${monthLabel(row)}の内訳（運営費 ${money(coverageOf(row).expenseYen)}）`;
     const list = document.createElement('ul');
     list.className = 'finance-detail__items';
     for (const expense of row.items) {
