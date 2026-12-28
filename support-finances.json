@@ -1,0 +1,253 @@
+{
+  "version": 1,
+  "updatedAt": "2026-12-18",
+  "paymentUrl": "https://buy.stripe.com/5kQ9AV4MA2ElfUPgKh5os0g",
+  "retiredPaymentUrls": [],
+  "supportStartMonth": "2026-11",
+  "monthlyPayments": [
+    {
+      "yen": 300,
+      "url": "https://buy.stripe.com/28EdRb7YM92J7oj0Lj5os0h"
+    },
+    {
+      "yen": 500,
+      "url": "https://buy.stripe.com/7sY28tfreen38sn51z5os0i"
+    },
+    {
+      "yen": 1000,
+      "url": "https://buy.stripe.com/00wcN7baY0wd6kf51z5os0j"
+    }
+  ],
+  "retiredMonthlyUrls": [],
+  "closedPaymentLinks": [
+    {
+      "url": "https://buy.stripe.com/dRmfZj5QE92JcIDeC95os0k",
+      "kind": "oneTime",
+      "countUntil": "2026-12-05T16:50:00+09:00"
+    },
+    {
+      "url": "https://buy.stripe.com/3cI4gB1Aofr7383gKh5os0l",
+      "kind": "monthly",
+      "countUntil": "2026-12-05T16:50:00+09:00"
+    },
+    {
+      "url": "https://buy.stripe.com/14AcN7enaa6N8snalT5os0m",
+      "kind": "monthly",
+      "countUntil": "2026-12-05T16:50:00+09:00"
+    },
+    {
+      "url": "https://buy.stripe.com/5kQ14p1AoceVeQLgKh5os0n",
+      "kind": "monthly",
+      "countUntil": "2026-12-05T16:50:00+09:00"
+    }
+  ],
+  "portalUrl": "https://billing.stripe.com/p/login/00waEZ2Esen323Z79H5os00",
+  "supporters": [
+    "ただ",
+    "あさざ",
+    "あつご",
+    "ごしょうがわら",
+    "パムサワ",
+    "かずたけ",
+    "Frozty",
+    "たくぞー",
+    "パンダ",
+    "こんこん",
+    "ナッキー",
+    "ゆうちゃん",
+    "コロッケ",
+    "バーフバリ平田",
+    "ひかる",
+    "ぺるしあ",
+    "のののすけ",
+    "ルカ",
+    "みしゃち",
+    "ノン4.13",
+    "ぺいぺい",
+    "へにょプレ",
+    "キマリ",
+    "しばいぬ",
+    "ぷにお",
+    "さんせん",
+    "びあんき",
+    "まっすー",
+    "ふた",
+    "じーの",
+    "すしパンオイスター",
+    "マックス",
+    "やまたい",
+    "かにかま",
+    "いずみ",
+    "べや",
+    "マリノスサポーター有志一同",
+    "まぜそば"
+  ],
+  "months": [
+    {
+      "month": "2026-05",
+      "supportYen": 0,
+      "actualExpenseYen": 4261,
+      "estimatedExpenseYen": 0,
+      "items": [
+        {
+          "label": "Supabase",
+          "detail": "データベース・Pro プラン（引き落とし額）",
+          "yen": 4261
+        }
+      ]
+    },
+    {
+      "month": "2026-06",
+      "supportYen": 0,
+      "actualExpenseYen": 5703,
+      "estimatedExpenseYen": 0,
+      "items": [
+        {
+          "label": "Supabase",
+          "detail": "データベース・Pro プラン（引き落とし額）",
+          "yen": 5703
+        }
+      ]
+    },
+    {
+      "month": "2026-07",
+      "supportYen": 0,
+      "actualExpenseYen": 5697,
+      "estimatedExpenseYen": 0,
+      "items": [
+        {
+          "label": "Supabase",
+          "detail": "データベース・Pro プラン（引き落とし額）",
+          "yen": 5697
+        }
+      ]
+    },
+    {
+      "month": "2026-08",
+      "supportYen": 0,
+      "actualExpenseYen": 13704,
+      "estimatedExpenseYen": 0,
+      "items": [
+        {
+          "label": "Supabase",
+          "detail": "データベース・Pro プラン（引き落とし額）",
+          "yen": 5614
+        },
+        {
+          "label": "ココナラ",
+          "detail": "Android クローズドテストの代行",
+          "yen": 4775
+        },
+        {
+          "label": "Resend",
+          "detail": "メール送信・Transactional Pro $20（8/27〜9/27 分、引き落とし額）",
+          "yen": 3315
+        }
+      ]
+    },
+    {
+      "month": "2026-09",
+      "supportYen": 0,
+      "actualExpenseYen": 6119,
+      "estimatedExpenseYen": 0,
+      "items": [
+        {
+          "label": "Supabase",
+          "detail": "データベース・Pro プランと税（引き落とし額）",
+          "yen": 6119
+        }
+      ]
+    },
+    {
+      "month": "2026-10",
+      "supportYen": 0,
+      "actualExpenseYen": 10949,
+      "estimatedExpenseYen": 0,
+      "items": [
+        {
+          "label": "Supabase",
+          "detail": "データベース・Pro プランと税（引き落とし額）",
+          "yen": 6132
+        },
+        {
+          "label": "Blacksmith",
+          "detail": "自動テスト 9/21〜30 分 $17.87",
+          "yen": 2925
+        },
+        {
+          "label": "GitHub Actions",
+          "detail": "自動テスト 9/10〜30 分 $11.53",
+          "yen": 1892
+        }
+      ]
+    },
+    {
+      "month": "2026-11",
+      "supportYen": 14755,
+      "actualExpenseYen": 14755,
+      "estimatedExpenseYen": 0,
+      "items": [
+        {
+          "label": "Supabase",
+          "detail": "データベース・Pro プランと税（請求全体の 65.1%）",
+          "yen": 4517
+        },
+        {
+          "label": "Blacksmith",
+          "detail": "自動テスト 10 月分",
+          "yen": 5914
+        },
+        {
+          "label": "Blacksmith",
+          "detail": "自動テスト 11/1〜25 分 $22.22",
+          "yen": 3675
+        },
+        {
+          "label": "GitHub Actions",
+          "detail": "自動テスト 10 月分 $3.95",
+          "yen": 649
+        }
+      ]
+    },
+    {
+      "month": "2026-12",
+      "inProgress": true,
+      "supportYen": 21000,
+      "actualExpenseYen": 7281,
+      "estimatedExpenseYen": 0,
+      "items": [
+        {
+          "label": "Supabase",
+          "detail": "データベース・Pro プランと検証環境等・税（請求全体の 64.4%）",
+          "yen": 6422
+        },
+        {
+          "label": "Blacksmith",
+          "detail": "自動テスト 11/26〜30 分 $5.14（仮換算）",
+          "yen": 859
+        }
+      ]
+    }
+  ],
+  "supporterCount": 61,
+  "supporterReviewed": [
+    "f639395f80d214fd",
+    "a1d0b46bdeba92e9",
+    "7b0491edaca89fab",
+    "aace8b743146dadd",
+    "117fecf6ed06a0c9",
+    "8cca98bf7ce29f2c",
+    "3f02479c2c6cea54",
+    "b49550b2b606d0f6",
+    "0f39305626175b82",
+    "1e3a6ff7293ccbec",
+    "c1a9baec79a858cc",
+    "05f58dac0ea6aa9b",
+    "d3483d9dba4db0ed",
+    "20ca3e181b073f78",
+    "508aeaffd2541b7d",
+    "47de17dfde94cfb9",
+    "c7b24595a783566a",
+    "9c196874fd902bfe"
+  ]
+}

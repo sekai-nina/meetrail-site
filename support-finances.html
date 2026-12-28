@@ -1,0 +1,115 @@
+<!doctype html>
+<html lang="ja">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>ミトレルを応援する｜ミトレル (Meetrail)</title>
+    <meta
+      name="description"
+      content="ミトレル (Meetrail) は全機能無料です。任意の応援金の受付と、開発・運営の収支を公開しています。"
+    />
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content="ミトレルを応援する｜ミトレル (Meetrail)" />
+    <meta property="og:description" content="ミトレルのすべての機能は無料です。任意の応援の受付と、開発・運営の収支を公開しています。" />
+    <meta property="og:url" content="https://sekai-nina.github.io/meetrail-site/support-finances.html" />
+    <meta property="og:image" content="https://sekai-nina.github.io/meetrail-site/assets/og-support.png" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content="ミトレルを応援する。全機能無料、応援は任意、収支を公開" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <link rel="icon" href="assets/favicon.png" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=LINE+Seed+JP:wght@400;700;800&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="assets/style.css?v=10" />
+  </head>
+  <body>
+    <header class="site-header">
+      <div class="wrap site-header__inner">
+        <a class="site-header__brand" href="index.html">
+          <img src="assets/icon.png" alt="" />
+          <span>ミトレル</span>
+        </a>
+        <nav class="site-nav">
+          <a href="index.html">ホーム</a>
+          <a href="guide.html">使い方</a>
+          <a href="faq.html">よくある質問</a>
+          <a href="support.html">お問い合わせ</a>
+          <a href="support-finances.html" aria-current="page">応援する</a>
+        </nav>
+      </div>
+    </header>
+
+    <main class="doc"><div class="wrap">
+      <h1 class="doc__title">ミトレルを応援する</h1>
+      <p>ミトレルのすべての機能は無料です。応援は任意で、支払いの有無による機能やサポートの違いはありません。</p>
+      <div id="coverage" class="coverage" hidden>
+        <p id="coverage-label" class="coverage__label"></p>
+        <p id="coverage-percent" class="coverage__percent"></p>
+        <div id="coverage-bar" class="coverage__bar" role="progressbar" aria-valuemin="0" aria-valuemax="100"><span id="coverage-fill" class="coverage__fill"></span></div>
+        <p id="coverage-amounts" class="coverage__amounts"></p>
+        <p id="coverage-remaining" class="coverage__note"></p>
+      </div>
+      <p id="support-payment-status">応援金の受付は準備中です。</p>
+      <p id="support-payment-wrap" hidden><a id="support-payment" class="btn btn--primary">応援する</a></p>
+      <div id="support-monthly" class="support-monthly" hidden>
+        <p class="support-monthly__label">毎月応援する（いつでも解約できます）</p>
+        <p id="support-monthly-links" class="support-monthly__links"></p>
+        <p class="support-monthly__portal"><a id="support-portal">毎月の応援の確認・解約</a></p>
+      </div>
+      <!-- 応援してくださった方のうち、掲載してよいと答えた方の名前。support-finances.json の supporters から出す。空なら出さない。応援のボタンのすぐ下、収支より上に置く (= 一番下に置かない) -->
+      <!-- 人数は supporterCount (名前を載せていない方も含む、自動更新が Stripe から数える)。名前も人数も無ければ欄ごと出さない -->
+      <section id="supporters" hidden>
+        <h2>応援してくださった方</h2>
+        <p id="supporters-count" hidden></p>
+        <p class="supporters__note">掲載してよいとお知らせくださった方のお名前です（敬称略）。決済ページで「応援ページに載せるお名前」を入れていただくと、確認のうえここに載せます。掲載をやめたいときは <a href="support.html">お問い合わせ</a> からご連絡ください。</p>
+        <ul id="supporters-list" class="supporters"></ul>
+      </section>
+      <h2>開発・運営の収支</h2>
+      <p id="finance-status" role="status">読み込み中です。</p>
+      <div id="finance-content" hidden>
+        <p id="support-start-note" hidden></p>
+        <!-- 月ごとの表。金額は右寄せで桁を揃える。スマホでは表だけ横にスクロールする -->
+        <div class="table-scroll">
+          <table class="finance-months">
+            <thead><tr><th scope="col">月</th><th scope="col">運営費</th><th scope="col">応援金</th><th scope="col">まかなえた割合</th></tr></thead>
+            <tbody id="finance-rows"></tbody>
+            <tfoot id="finance-total-row"></tfoot>
+          </table>
+        </div>
+        <p>応援金は、Stripe の決済手数料を引いた手取りの額です。お支払いいただいた金額がそのまま反映されるわけではありません。受け取った月ではなく、まだまかなえていない古い月の運営費から順に充てています。運営費を超えた分は翌月に繰り越し、翌月の運営費に充てます。反映は1時間ごとの自動更新なので、1時間ほどかかることがあります。</p>
+        <p>実費は、サーバーや自動テストなど請求額が分かる費用です。開発者の AI 利用料は含みません。ドル建ての費用は、海外事務手数料を含むカードの引き落とし額です。2026年12月の Blacksmith だけは、引き落とし額が未確定のため、$5.14 を同月の Supabase の引き落としレート（1 ドル 167.04 円）で仮換算した額です。請求の一部だけがミトレルの分のときは、引き落とし額をその割合で分けています。「集計中」の月は請求が出たものから順次載せており、月末までに増えることがあります。<span id="finance-estimated-note" hidden>概算は、共通で使う費用をミトレルの利用割合で分けた額です。運営費は実費と概算の合計です。</span></p>
+        <h3 class="finance-details-head">月ごとの内訳</h3>
+        <div id="finance-details"></div>
+        <p id="finance-updated"></p>
+      </div>
+    </div></main>
+    <script src="assets/support-finances.js" defer></script>
+    <footer class="site-footer">
+      <div class="wrap">
+        <nav class="site-footer__nav">
+          <a href="index.html">ホーム</a>
+          <a href="guide.html">使い方</a>
+          <a href="faq.html">よくある質問</a>
+          <a href="sellout-table.html">完売表のしくみ</a>
+          <a href="support.html">お問い合わせ</a>
+          <a href="support-finances.html">ミトレルを応援する</a>
+          <a href="privacy.html">プライバシーポリシー</a>
+          <a href="terms.html">利用規約</a>
+          <a href="delete-account.html">データの削除</a>
+          <a href="changelog.html">更新履歴</a>
+          <a href="https://github.com/sekai-nina/meetrail">開発に参加する</a>
+        </nav>
+        <p class="site-footer__disclaimer">
+          ミトレル (Meetrail) はファンが個人で開発している非公式アプリです。日向坂46
+          およびその運営・関係各社とは一切関係がありません。
+          アプリ内で用いるメンバー名・作品名等は、対象を示す目的で表示しています。
+        </p>
+        <p class="site-footer__copy">© 2026 世界新奈</p>
+      </div>
+    </footer>
+  </body>
+</html>
