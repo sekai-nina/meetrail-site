@@ -28,6 +28,7 @@
 | `support.html` | お問い合わせ | **App Store の「サポート URL」に指定する** |
 | `privacy.html` | プライバシーポリシー | **App Store の「プライバシーポリシー URL」に指定する** |
 | `terms.html` | 利用規約 | |
+| `posting-rules.html` | 投稿の決まり | アプリの公開レポからも開く |
 | `delete-account.html` | データの削除について | Google Play のデータ削除 URL 要件にも対応 |
 | `changelog.html` | 更新履歴 | 公開後に追記していく |
 | `assets/style.css` | 共通スタイル | 色トークンはアプリの確定トーンを移植 |
