@@ -230,6 +230,19 @@ a:hover {
   background: var(--primary-hover);
 }
 
+/* アプリの主ボタンと同じ、空色の塗りに濃い字 */
+.btn--write {
+  width: min(100%, 300px);
+  min-height: 56px;
+  background: var(--primary);
+  color: var(--ink);
+  font-size: 18px;
+}
+
+.btn--write:hover {
+  background: var(--primary-hover);
+}
+
 .btn--outline {
   background: transparent;
   border-color: var(--primary);
@@ -694,6 +707,10 @@ a:hover {
   align-items: center;
   flex-wrap: wrap;
   margin-top: 30px;
+}
+
+.hero__write {
+  margin: 30px 0;
 }
 
 .store-badges + .hero__actions {
